@@ -24,9 +24,14 @@ Projeto final da disciplina de Biometria, UTFPR Ponta Grossa, **Dupla 4**.
 
 ## Pré-processamento
 
-`controle de qualidade → escala de cinza → ROI (variância de blocos) → normalização média/variância → padding + resize 224×224 → 3 canais`
+`escala de cinza → ROI (variância de blocos 16×16) → controle de qualidade/FTA → janela fixa de 400 px centrada na ROI (preserva a escala física @ 500 dpi) → normalização média/variância (z-score da ROI, ±2σ) → resize 224×224 → 3 canais + normalização ImageNet`
 
-Detalhes e parâmetros: [`specs/02-preprocessing/spec.md`](specs/02-preprocessing/spec.md) e `config.yaml`.
+```bash
+python preprocess.py                          # gera cache/processed/full/, results/quality/full/, paper/figures/pipeline_*.png
+python preprocess.py --variant no_normalization   # variantes de ablação
+```
+
+Detalhes, decisões e resultados (FTA = 0% nas duas bases): [`specs/02-preprocessing/spec.md`](specs/02-preprocessing/spec.md) e `config.yaml`.
 
 ## Obtenção dos datasets
 

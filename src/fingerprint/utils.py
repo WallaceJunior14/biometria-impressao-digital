@@ -73,6 +73,21 @@ def sha256_file(path: str | os.PathLike, chunk: int = 1 << 20) -> str:
     return h.hexdigest()
 
 
+def config_hash(obj: Any, n: int = 10) -> str:
+    """Hash curto e estável de um trecho do config (identifica caches/variantes)."""
+    import json
+
+    return hashlib.sha256(json.dumps(obj, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:n]
+
+
+def variant_config(cfg: dict, variant: str) -> dict:
+    """Aplica os overrides de uma variante de ablação (`ablation.variants`) ao config."""
+    for v in cfg.get("ablation", {}).get("variants", []):
+        if v["name"] == variant:
+            return apply_overrides(cfg, v.get("override", {}))
+    raise KeyError(f"variante {variant!r} não definida em ablation.variants")
+
+
 # --------------------------------------------------------------------------- hardware
 def hardware_info() -> dict[str, Any]:
     """Descrição do hardware/software para metrics.json e README (§14, §18)."""

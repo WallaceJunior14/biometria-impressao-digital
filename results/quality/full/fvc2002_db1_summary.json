@@ -1,0 +1,45 @@
+{
+  "dataset": "fvc2002_db1",
+  "variant": "full",
+  "params_hash": "c6b364295d",
+  "n_samples": 880,
+  "n_fta": 0,
+  "fta_rate": 0.0,
+  "fta_by_split": {
+    "test": {
+      "n": 160,
+      "fta": 0
+    },
+    "train": {
+      "n": 480,
+      "fta": 0
+    },
+    "validation": {
+      "n": 240,
+      "fta": 0
+    }
+  },
+  "fta_reasons": {},
+  "fta_samples": [],
+  "foreground_px": {
+    "count": 880.0,
+    "mean": 79827.2,
+    "std": 15841.8,
+    "min": 33158.0,
+    "25%": 69070.0,
+    "50%": 80701.0,
+    "75%": 91013.0,
+    "max": 117348.0
+  },
+  "roi_std": {
+    "count": 880.0,
+    "mean": 0.2684,
+    "std": 0.0503,
+    "min": 0.126,
+    "25%": 0.2399,
+    "50%": 0.2732,
+    "75%": 0.3078,
+    "max": 0.3694
+  },
+  "seconds": 10.9
+}

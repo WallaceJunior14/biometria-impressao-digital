@@ -23,7 +23,7 @@ imagem 3×224×224
 | REQ-MOD-02 | Cabeça ArcFace em `losses.py`, separada do embedder e **não** salva no checkpoint de inferência. |
 | REQ-MOD-03 | Registrar em `model_card.json`: arquitetura, origem dos pesos, dataset de pré-treino, camadas congeladas/treinadas por fase, loss, dimensão do embedding, nº de parâmetros (total e treináveis) e tamanho do arquivo em MB. |
 | REQ-TRN-01 | Treinar apenas com `protocols/fvc2004_db1/train.csv`. |
-| REQ-TRN-02 | Augmentação só no treino: rotação ±20°, translação 10%, escala 0,9–1,1, *random erasing* (captura parcial) e blur leve. |
+| REQ-TRN-02 | Augmentação só no treino: rotação ±20°, translação 10%, escala 0,9–1,1, *random erasing* (captura parcial), blur leve e **jitter de brilho/contraste** (neutraliza a variação do tom de fundo entre imagens, D-06 da spec 02). Aplicada sobre o PNG 224×224 do cache (`cache/processed/full/`). |
 | REQ-TRN-03 | Congelamento progressivo: stem + 3 primeiros blocos congelados até a época 5; depois tudo treinável, com LR diferenciada (backbone 1e-4, cabeça 1e-3). |
 | REQ-TRN-04 | A cada época, calcular o EER na validação (pares de validação, cosseno); salvar o melhor checkpoint por EER de validação; *early stopping* com paciência 10. |
 | REQ-TRN-05 | Seeds 42, 123 e 2026 (`torch`, `numpy`, `random`, cuDNN determinístico quando possível). Uma pasta por seed. |

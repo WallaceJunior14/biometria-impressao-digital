@@ -36,7 +36,7 @@
 ```
 datasets/  ──make_protocols──▶ protocols/<db>/{train,validation,test}.csv + *_pairs.csv
     │
-    └─preprocess──▶ cache/processed/<db>/*.png  +  results/quality/<db>_quality.csv  +  paper/figures/pipeline_<db>.png
+    └─preprocess──▶ cache/processed/<variante>/<db>/*.png  +  results/quality/<variante>/<db>_quality.csv  +  paper/figures/pipeline_<db>.png
                           │
                  train.py (seed s) ──▶ checkpoints/fvc2004_seed<s>/best.pt + model_card.json
                           │

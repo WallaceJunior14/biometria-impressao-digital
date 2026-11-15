@@ -18,10 +18,11 @@
 - [ ] T14 `[P1]` Enviar `protocols/` + hashes para a Dupla 3
 
 ## Fase 2 — Pré-processamento (spec 02)
-- [ ] T20 `[P0]` `quality.py` — REQ-QUAL-01…03
-- [ ] T21 `[P0]` `preprocessing.py` (ROI, cinza, mean_var/clahe/none, resize) — REQ-PRE-01…05
-- [ ] T22 `[P0]` `preprocess.py`: cache, CSV de qualidade, figura do pipeline — REQ-PRE-06…08
-- [ ] T23 `[P0]` `tests/test_preprocessing.py` — critérios spec 02
+- [x] T20 `[P0]` `quality.py` — REQ-QUAL-01…03
+- [x] T21 `[P0]` `preprocessing.py` (ROI, cinza, janela fixa 400 px, mean_var/clahe/none, resize) — REQ-PRE-01…05
+- [x] T22 `[P0]` `preprocess.py` + `plots.py`: cache, CSV de qualidade, figura do pipeline — REQ-PRE-06…08
+- [x] T23 `[P0]` `tests/test_preprocessing.py` (16 testes) — critérios spec 02
+- [x] T24 `[P0]` Executado nas duas bases: 880 + 880 amostras, FTA = 0%
 
 ## Fase 3 — Modelo e treino (spec 03)
 - [ ] T30 `[P0]` `model.py` + `losses.py` — REQ-MOD-01, 02

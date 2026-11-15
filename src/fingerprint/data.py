@@ -82,6 +82,12 @@ def summarize_index(df: pd.DataFrame) -> dict:
     }
 
 
+# --------------------------------------------------------------------------- cache pré-processado
+def processed_dir(name: str, cfg: dict, variant: str = "full") -> Path:
+    """``cache/processed/<variante>/<db>/``: PNGs 224×224 gerados por preprocess.py (spec 02)."""
+    return resolve_path(cfg["paths"]["processed_root"]) / variant / name
+
+
 # --------------------------------------------------------------------------- leitura de protocolos
 def protocol_dir(name: str, cfg: dict) -> Path:
     return resolve_path(cfg["paths"]["protocols_root"]) / name
