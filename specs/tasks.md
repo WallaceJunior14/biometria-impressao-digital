@@ -25,11 +25,12 @@
 - [x] T24 `[P0]` Executado nas duas bases: 880 + 880 amostras, FTA = 0%
 
 ## Fase 3 — Modelo e treino (spec 03)
-- [ ] T30 `[P0]` `model.py` + `losses.py` — REQ-MOD-01, 02
-- [ ] T31 `[P0]` `metrics.py` (EER/ROC, necessário para validar durante o treino) — REQ-MET-01…04
-- [ ] T32 `[P0]` `train.py` com validação por EER, early stopping, model card — REQ-TRN-01…08, REQ-MOD-03
-- [ ] T33 `[P0]` Treino de sanidade (seed 42, poucas épocas) na GPU
-- [ ] T34 `[P0]` Treino completo das seeds 42, 123 e 2026
+- [x] T30 `[P0]` `model.py` + `losses.py` + `augment.py` + `engine.py` — REQ-MOD-01, 02
+- [x] T31 `[P0]` `metrics.py` (EER/ROC/AUC/TAR@FAR, só numpy) + `tests/test_metrics.py` — REQ-MET-01…04
+- [x] T32 `[P0]` `train.py` com validação por EER, early stopping, model card — REQ-TRN-01…08, REQ-MOD-03
+- [x] T33 `[P0]` Treino de sanidade em CPU (16 dedos, 6 épocas): EER val 40% → 33%
+- [x] T33b `[P0]` `setup_datasets.py` (download oficial + MD5) e `notebooks/colab_train.ipynb`
+- [ ] T34 `[P0]` Treino completo das seeds 42, 123 e 2026 no Colab — *responsável: dupla*
 
 ## Fase 4 — Embeddings, threshold, Exp. A (specs 04, 05)
 - [ ] T40 `[P0]` `matching.py` + `extract_embeddings.py` (com tempo de inferência) — REQ-EMB-01, 02, REQ-MAT-01, 02
@@ -37,7 +38,7 @@
 - [ ] T42 `[P0]` `plots.py`: ROC, DET, distribuições com τ
 - [ ] T43 `[P0]` Rodar o Exp. A nas 3 seeds
 - [ ] T44 `[P0]` `aggregate_seeds.py` + tabela padronizada §26 — REQ-MET-09, 10
-- [ ] T45 `[P1]` `tests/test_metrics.py` — critérios spec 04/05
+- [x] T45 `[P1]` `tests/test_metrics.py` — critérios spec 04/05 (feito junto com T31)
 
 ## Fase 5 — Cross-dataset (spec 06)
 - [ ] T50 `[P0]` Exp. C: FVC2004 → FVC2002 (set A completo + pares de teste) — REQ-CROSS-01…04

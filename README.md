@@ -66,6 +66,21 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 pip install -r requirements.txt
 ```
 
+## Treino
+
+**Google Colab (GPU), recomendado:** abra [`notebooks/colab_train.ipynb`](notebooks/colab_train.ipynb) no Colab e execute as células. O notebook clona este repositório, baixa as bases da fonte oficial, gera o pré-processamento, roda os testes, treina as 3 seeds e salva tudo no Google Drive.
+
+**Local / outra máquina com GPU:**
+
+```bash
+python setup_datasets.py            # baixa o ESM oficial (~870 MB), confere o MD5 e instala só o DB1 em datasets/
+python make_protocols.py --verify
+python preprocess.py
+python train.py --seed 42           # repetir com --seed 123 e --seed 2026
+```
+
+Saídas: `checkpoints/<run>/best.pt` (não versionado) e `results/train/<run>/` (`history.csv`, `training_curves.png`, `model_card.json`).
+
 ## Reproduzir os resultados
 
 *TBD:* comandos finais em `run_all.sh`. Comandos previstos em [`specs/plan.md`](specs/plan.md#comandos-alvo-readme).

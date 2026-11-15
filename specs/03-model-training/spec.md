@@ -1,6 +1,8 @@
 # Spec 03 — Modelo e Treinamento
 
-**Status:** rascunho · **Constituição:** CONST-01, 03, 04, 10 · **Enunciado:** §4, §9, §17, §18
+**Status:** implementada (14/11/2026); treino completo pendente (Colab, GPU) · **Constituição:** CONST-01, 03, 04, 10 · **Enunciado:** §4, §9, §17, §18
+
+Implementação: `src/fingerprint/{model,losses,augment,engine,metrics}.py`, `train.py`, `notebooks/colab_train.ipynb`, `setup_datasets.py`.
 
 ## Objetivo
 Fazer fine-tuning de uma EfficientNet-B0 pré-treinada para produzir embeddings discriminativos de impressão digital, usando ArcFace sobre as identidades de treino da FVC2004 DB1.
@@ -32,11 +34,23 @@ imagem 3×224×224
 | REQ-TRN-08 | O conjunto de teste **nunca** é carregado por `train.py` (verificável por inspeção e por teste). |
 
 ## Critérios de aceite
-- [ ] Embedding com norma 1 (±1e-5).
-- [ ] Checkpoint de inferência carregável sem a cabeça ArcFace.
-- [ ] `model_card.json` completo.
-- [ ] As 3 seeds treinadas, com `history.csv` cada uma.
-- [ ] O EER de validação cai nas primeiras épocas (verificação de sanidade).
+`tests/test_model.py` (8 testes) e `tests/test_metrics.py` (9 testes):
+- [x] Embedding 256-d com norma 1 (±1e-5).
+- [x] 4,34 M parâmetros (EfficientNet-B0 sem classificador + cabeça), checkpoint de 16,8 MB.
+- [x] Congelamento: stem + 3 blocos sem gradiente e com BN em `eval()`; descongelamento libera tudo.
+- [x] Checkpoint de inferência carregável sem a cabeça ArcFace, com saída idêntica.
+- [x] ArcFace: margem aplicada à classe correta; converge num problema de brinquedo.
+- [x] Augmentação reprodutível por seed.
+- [x] EER/AUC conferidos com a teoria gaussiana e com força bruta (empates).
+- [x] `model_card.json` gerado com todos os campos de §4/§18.
+- [x] **Sanidade (CPU, 14/11):** com pesos ImageNet, 16 dedos e 6 épocas, o EER de validação caiu de 40,2% para 33,4% (época 4). Com pesos aleatórios fica em ~50%, como esperado.
+- [ ] As 3 seeds treinadas no Colab (GPU), com `history.csv` cada uma.
+
+## Notas de implementação
+- `train.py` lê só `train.csv`, `validation.csv` e `validation_pairs_exhaustive.csv`; há um `assert` de disjunção treino/validação.
+- Melhor época = menor EER de validação (pares `exhaustive`, 27 840 impostores + 840 genuínos).
+- No descongelamento (época 5) a loss sobe temporariamente, porque a BatchNorm do backbone volta a se adaptar; é esperado.
+- O *random erasing* apaga uma faixa a partir de uma borda (15–35%), simulando captura parcial lateral/inferior, em vez de um retângulo no meio.
 
 ## Riscos
 - **Poucos dados** (60 dedos × 8 = 480 imagens) → overfitting. Mitigação: pré-treino, augmentação forte, early stopping, embedding pequeno (256).

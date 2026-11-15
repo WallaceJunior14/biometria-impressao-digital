@@ -21,7 +21,18 @@ Este guia explica, passo a passo, como obter **legalmente** as bases FVC2004 DB1
 
 ---
 
-## 2. Passo a passo
+## 2. Atalho automático
+
+Os passos 1 a 5 abaixo também podem ser feitos por um único comando, que é o usado no Colab:
+
+```bash
+python setup_datasets.py                       # baixa, confere o MD5 e instala só o DB1
+python setup_datasets.py --zip CAMINHO/74034_3_En_4_MOESM1_ESM.zip   # usa um zip já baixado
+```
+
+Ele grava só os arquivos necessários, com nomes validados (nunca o caminho que vem dentro do zip). O resultado é idêntico, arquivo por arquivo, ao da instalação manual.
+
+## 3. Passo a passo manual
 
 ### Passo 1: Baixar
 Acesse a página oficial (seção 1) e clique em **"link"**, na frase *"The files are attached to the chapter 4 and they can be downloaded from the following link"*. Isso baixa o `74034_3_En_4_MOESM1_ESM.zip` (~870 MB).
@@ -114,7 +125,7 @@ Depois de copiar, a pasta extraída e o zip podem ser apagados de `Downloads/`. 
 
 ---
 
-## 3. O que ficou de fora e por quê
+## 4. O que ficou de fora e por quê
 
 | Conteúdo | Tamanho aprox. | Motivo |
 |---|---|---|
@@ -126,7 +137,7 @@ Depois de copiar, a pasta extraída e o zip podem ser apagados de `Downloads/`. 
 
 ---
 
-## 4. Registro da instalação (Dupla 4)
+## 5. Registro da instalação (Dupla 4)
 
 | Data | Ação |
 |---|---|

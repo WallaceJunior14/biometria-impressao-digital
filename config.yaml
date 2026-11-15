@@ -100,11 +100,13 @@ training:
   weight_decay: 1.0e-4
   epochs: 60
   batch_size: 32
+  scheduler: "cosine"          # cosine annealing por época até lr*0.01
   early_stopping:
     monitor: "val_eer"
     patience: 10
   amp: true
-  num_workers: 4
+  num_workers: 2               # Colab tem 2 vCPUs
+  eval_batch_size: 64
   augmentation:
     rotation_deg: 20
     translate: 0.10
