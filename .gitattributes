@@ -1,0 +1,6 @@
+# Quebras de linha LF em todos os arquivos de texto: os CSVs de protocols/ são
+# verificados por SHA-256 (manifest.json) e não podem virar CRLF no checkout.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.tif binary

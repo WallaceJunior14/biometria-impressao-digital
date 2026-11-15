@@ -1,0 +1,139 @@
+# =============================================================================
+# Configuração única do projeto — toda execução lê daqui (REQ-CONST-04).
+# Nenhum script deve ter caminhos, seeds ou hiperparâmetros "hardcoded".
+# =============================================================================
+
+project:
+  team: "Dupla 4"
+  modality: "fingerprint"
+  task: "verification_1to1"
+
+seeds:
+  protocol: 42              # divisão de identidades e geração de pares (fixa, nunca muda)
+  training: [42, 123, 2026] # repetição experimental (seção 17)
+
+paths:
+  datasets_root: "datasets"     # NÃO versionado (seção 22)
+  protocols_root: "protocols"   # versionado
+  processed_root: "cache/processed"   # imagens pré-processadas (NÃO versionado)
+  checkpoints_root: "checkpoints"     # pesos (NÃO versionado; tamanho reportado em metrics.json)
+  results_root: "results"       # versionado: scores.csv, metrics.json, figuras
+
+datasets:
+  fvc2004_db1:
+    role: "principal"        # base de desenvolvimento / fine-tuning
+    dir: "datasets/FVC2004_DB1"   # busca recursiva por <dedo>_<impressão>.tif (plano ou DB1_A/, DB1_B/)
+    sensor: "optical (CrossMatch V300)"
+    resolution_dpi: 500
+    image_size: [640, 480]   # [largura, altura]
+  fvc2002_db1:
+    role: "secondary"        # avaliação cross-dataset (sem fine-tuning)
+    dir: "datasets/FVC2002_DB1"
+    sensor: "optical (Identix TouchView II)"
+    resolution_dpi: 500
+    image_size: [388, 374]
+
+protocol:
+  # Divisão por IDENTIDADE (dedo) do set A (100 dedos). O set B (10 dedos) reforça a validação.
+  split:
+    train: 60
+    validation: 20
+    test: 20
+    set_b_to: "validation"
+  # Modos de pares de impostores:
+  #   fvc        -> 1ª impressão de cada dedo vs 1ª impressão dos demais (protocolo oficial FVC)
+  #   exhaustive -> todas as amostras de dedos diferentes (mais comparações → TAR@FAR=1% viável)
+  impostor_mode_in_domain: "exhaustive"
+  impostor_mode_cross_dataset: "fvc"
+  # Quais conjuntos de pares gerar (split -> modos de impostor). "full" = set A completo.
+  pair_sets:
+    validation: ["fvc", "exhaustive"]
+    test: ["fvc", "exhaustive"]
+    full: ["fvc"]
+  # Genuínos sempre: todas as C(8,2)=28 combinações de impressões do mesmo dedo (oficial FVC)
+
+quality:
+  min_foreground_ratio: 0.15   # área útil mínima após segmentação; abaixo disso → FTA
+  min_global_std: 10.0         # contraste mínimo (0–255)
+
+preprocessing:
+  roi:
+    method: "block_variance"
+    block_size: 16
+    variance_threshold: 0.1    # relativo à variância global
+    margin_px: 8
+  grayscale: true
+  normalization:
+    method: "mean_var"         # mean_var | clahe | none (none = ablação)
+    target_mean: 0.0
+    target_std: 1.0
+    clahe_clip: 2.0
+  resize:
+    size: 224
+    keep_aspect: true          # pad para quadrado antes de redimensionar
+  to_three_channels: true      # backbone ImageNet espera 3 canais
+
+model:
+  backbone: "efficientnet_b0"  # timm
+  pretrained: true
+  pretrained_source: "timm / ImageNet-1k"
+  embedding_dim: 256
+  dropout: 0.2
+  freeze:
+    strategy: "progressive"    # congela stem + blocos iniciais nas primeiras épocas
+    frozen_blocks_initial: 3
+    unfreeze_at_epoch: 5
+
+training:
+  loss: "arcface"
+  arcface:
+    scale: 30.0
+    margin: 0.5
+  optimizer: "adamw"
+  lr_backbone: 1.0e-4
+  lr_head: 1.0e-3
+  weight_decay: 1.0e-4
+  epochs: 60
+  batch_size: 32
+  early_stopping:
+    monitor: "val_eer"
+    patience: 10
+  amp: true
+  num_workers: 4
+  augmentation:
+    rotation_deg: 20
+    translate: 0.10
+    scale: [0.9, 1.1]
+    random_erasing_p: 0.3      # simula captura parcial
+    gaussian_blur_p: 0.2
+
+matching:
+  metric: "cosine"             # obrigatório (seção 8); embeddings L2-normalizados
+
+threshold:
+  rule: "eer_on_validation"    # definido na validação e CONGELADO (seção 13)
+  file: "threshold.json"
+
+evaluation:
+  far_targets: [0.01, 0.001]
+  inference_timing:
+    warmup: 10
+    runs: 100
+    batch_size: 1
+
+robustness:
+  perturbations:
+    gaussian_blur_sigma: { original: 0.0, low: 1.0, medium: 2.0, high: 3.5 }
+    rotation_deg:        { original: 0,   low: 10,  medium: 25,  high: 45 }
+
+ablation:
+  variants:
+    - name: "full"
+    - name: "no_normalization"
+      override: { preprocessing.normalization.method: "none" }
+    - name: "no_roi"
+      override: { preprocessing.roi.method: "none" }
+
+error_analysis:
+  n_false_matches: 3
+  n_false_non_matches: 3

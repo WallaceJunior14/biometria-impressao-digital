@@ -1,0 +1,70 @@
+{
+  "full.csv": {
+    "rows": 800,
+    "sha256": "85783d8b2252ffb56b487eeaf92476c7d4ebc5f85394afb127a188f1aeb8ccf5"
+  },
+  "full_genuine_pairs.csv": {
+    "rows": 2800,
+    "sha256": "bb4e5ec21558864f112757c5f47962eebfb143d586cffb646ada3722dd5b1559"
+  },
+  "full_impostor_pairs_fvc.csv": {
+    "rows": 4950,
+    "sha256": "cbc3c6e6b77bad30c1c71326c206314d861f69936e18dc9ca949057f2ff1a90f"
+  },
+  "full_pairs_fvc.csv": {
+    "rows": 7750,
+    "sha256": "66ddf6f8e8921f36533e2848e8d4a7b1a52f82bcb961c1b4a2ac1ae162454a83"
+  },
+  "test.csv": {
+    "rows": 160,
+    "sha256": "b2a4d9789465d260ede8205d6d5e71e1029104e1ffcf6ed2f2db9020bfe97b41"
+  },
+  "test_genuine_pairs.csv": {
+    "rows": 560,
+    "sha256": "e92fd17dc265046557a023489547b2a7e8bb90535055178270afc019096dbd59"
+  },
+  "test_impostor_pairs_exhaustive.csv": {
+    "rows": 12160,
+    "sha256": "6fd3c72c28942d8ef2db550441f082b22b986ac255062dcd2b940ff79e02082d"
+  },
+  "test_impostor_pairs_fvc.csv": {
+    "rows": 190,
+    "sha256": "dd0518a9114deda01462c8e4b1d494ed24c71500e2b7ebb605696aca91da52f7"
+  },
+  "test_pairs_exhaustive.csv": {
+    "rows": 12720,
+    "sha256": "1f57ac34ebe7d070c4e565e18f39f9a5aa049f8b47ba65ab0a173401eb32ccf2"
+  },
+  "test_pairs_fvc.csv": {
+    "rows": 750,
+    "sha256": "36e9e2296b6abb276cd53bd9c553ee6baa208aef37b6714f7581701097313223"
+  },
+  "train.csv": {
+    "rows": 480,
+    "sha256": "1a507996008228a5cfb85f23b8f99bc0c14458abdf973240f97fb56be9514291"
+  },
+  "validation.csv": {
+    "rows": 240,
+    "sha256": "85ae5a71f39520cf8385f72fc0526403b6fd077bbf9cdea912c35546a7b0b3f9"
+  },
+  "validation_genuine_pairs.csv": {
+    "rows": 840,
+    "sha256": "b95825fe067a8a4cb8f334d2204b94155bcc7fba91647943c3d48baea2efd5bb"
+  },
+  "validation_impostor_pairs_exhaustive.csv": {
+    "rows": 27840,
+    "sha256": "cdd26565b65587aab6973e86ad948de46e870eab1f52031408b6a37d88cbe668"
+  },
+  "validation_impostor_pairs_fvc.csv": {
+    "rows": 435,
+    "sha256": "6f1c512e78558f6b338975db85909de384ad56b822fc08ba2b9e232606741516"
+  },
+  "validation_pairs_exhaustive.csv": {
+    "rows": 28680,
+    "sha256": "17ba6e67c58fd8a688d9461e64c9c68af9458a076040aeb8aeeb99cfead5476d"
+  },
+  "validation_pairs_fvc.csv": {
+    "rows": 1275,
+    "sha256": "c66a838c731b667c8b2e89c3e0f9e9a2dfb08ce3a590afe6675aa6ce4760e2ec"
+  }
+}

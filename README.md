@@ -1,0 +1,92 @@
+# Verificação 1:1 de Impressão Digital com CNN: EfficientNet-B0 + ArcFace
+
+Projeto final da disciplina de Biometria, UTFPR Ponta Grossa, **Dupla 4**.
+
+> 🚧 Em desenvolvimento (Spec-Driven Development). As seções marcadas com *TBD* serão preenchidas com os valores reais ao final dos experimentos.
+
+## Resumo
+
+| Item | Valor |
+|---|---|
+| Modalidade | Impressão digital, verificação 1:1 |
+| Base principal | FVC2004 DB1 (desenvolvimento / fine-tuning) |
+| Segunda base | FVC2002 DB1 (cross-dataset, sem fine-tuning) |
+| CNN | EfficientNet-B0 (`timm`) |
+| Pré-treinamento | ImageNet-1k (pesos `timm`) |
+| Camadas congeladas | stem + 3 primeiros blocos até a época 5; depois, tudo treinável |
+| Função de perda | ArcFace (s=30, m=0,5) |
+| Embedding | 256-d, L2-normalizado |
+| Matching | similaridade de cosseno |
+| Threshold | ponto de EER na **validação**, congelado antes do teste |
+| Seeds | protocolo: 42 · treino: 42, 123, 2026 |
+| Nº de parâmetros / tamanho | *TBD* |
+| Hardware | *TBD (GPU usada no treino)* |
+
+## Pré-processamento
+
+`controle de qualidade → escala de cinza → ROI (variância de blocos) → normalização média/variância → padding + resize 224×224 → 3 canais`
+
+Detalhes e parâmetros: [`specs/02-preprocessing/spec.md`](specs/02-preprocessing/spec.md) e `config.yaml`.
+
+## Obtenção dos datasets
+
+Os datasets **não** são redistribuídos neste repositório. As bases completas (sets A e B) são distribuídas gratuitamente como material suplementar do *Handbook of Fingerprint Recognition* (3ª ed., Springer 2022), com link na [página oficial da FVC2004](http://bias.csr.unibo.it/fvc2004/download.asp).
+
+**Passo a passo completo (download, pastas usadas, cópia e validação): [docs/DATASETS.md](docs/DATASETS.md).**
+
+Estrutura final:
+
+```
+datasets/
+├── FVC2004_DB1/1_1.tif … 100_8.tif  (set A)  +  101_1.tif … 110_8.tif  (set B)
+└── FVC2002_DB1/1_1.tif … 100_8.tif  (set A)  +  101_1.tif … 110_8.tif  (set B)
+```
+
+As subpastas `DB1_A/` e `DB1_B/` também são aceitas, porque a busca é recursiva.
+
+## Protocolos e testes
+
+```bash
+python make_protocols.py            # gera protocols/<db>/ (splits, pares, manifest.json, README.md)
+python make_protocols.py --verify   # confere hashes (ex.: CSVs compartilhados com a outra dupla)
+python -m pytest                    # critérios de aceite das specs
+```
+
+## Instalação
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (Linux/Mac: source .venv/bin/activate)
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+pip install -r requirements.txt
+```
+
+## Reproduzir os resultados
+
+*TBD:* comandos finais em `run_all.sh`. Comandos previstos em [`specs/plan.md`](specs/plan.md#comandos-alvo-readme).
+
+## Protocolo
+
+- Divisão por **identidade** (dedo): 60 treino / 20 validação (+10 do set B) / 20 teste, seed 42.
+- Genuínos: todas as 28 combinações de impressões por dedo. Impostores: modo `exhaustive` (in-domain) e protocolo oficial FVC (cross-dataset).
+- CSVs versionados em `protocols/`, com hashes SHA-256 para conferência entre as duplas.
+
+## Estrutura
+
+```
+specs/        constituição, specs por módulo, plano técnico e tarefas (SDD)
+src/          biblioteca (fingerprint/)
+*.py          scripts do pipeline (make_protocols, preprocess, train, extract_embeddings, evaluate, robustness, ablation, error_analysis)
+protocols/    divisões e pares (versionados)
+results/      scores.csv, metrics.json e figuras de cada experimento (versionados)
+paper/        artigo e figuras
+datasets/     dados originais (NÃO versionados)
+```
+
+## Resultados
+
+*TBD:* tabela padronizada (§26 do enunciado) em `results/summary/standard_table.md`.
+
+## Versão avaliada
+
+*TBD:* tag `final-v1.0`.

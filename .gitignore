@@ -1,0 +1,26 @@
+# Datasets originais NÃO podem ser redistribuídos (seção 22)
+datasets/*
+!datasets/.gitkeep
+
+# Artefatos pesados / regeneráveis
+cache/
+checkpoints/
+*.pt
+*.pth
+*.onnx
+results/**/embeddings*.npz
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# SO / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
