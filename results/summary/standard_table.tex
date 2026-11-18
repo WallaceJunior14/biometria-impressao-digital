@@ -1,0 +1,29 @@
+\begin{table}[ht]
+\centering
+\caption{Tabela padronizada de resultados — Experimento A (FVC2004 DB1, 3 seeds).}
+\label{tab:padronizada}
+\begin{tabular}{ll}
+\hline
+    \textbf{Informação} & \textbf{Resultado} \\
+\hline
+    Modalidade & Impressão digital (verificação 1:1) \\
+    Dataset & fvc2004\_db1 / test (560 pares genuínos, 12.160 impostores — modo exhaustive) \\
+    CNN & efficientnet\_b0 (EfficientNet-B0) \\
+    Pré-treinamento & timm / ImageNet-1k → fine-tuning com ArcFace (s=30, m=0,5) em fvc2004\_db1 \\
+    Nº de parâmetros & 4.335.740 (4.34 M, inferência sem ArcFace) \\
+    Dimensão do embedding & 256 (L2-normalizado) \\
+    Matching & Similaridade de cosseno \\
+    Threshold & 0.2105 $\pm$ 0.0054 (definido no EER de fvc2004\_db1 / validation e congelado) \\
+    EER & 15.02\% $\pm$ 0.64\% \\
+    AUC & 0.9262 $\pm$ 0.0048 \\
+    FMR & 15.69\% $\pm$ 0.64\% (no threshold congelado) \\
+    FNMR & 14.23\% $\pm$ 0.81\% (no threshold congelado) \\
+    TAR@FAR=1\% & 36.79\% $\pm$ 1.46\% \\
+    FTA & 0.00\% $\pm$ 0.00\% (0 / 160 amostras rejeitadas) \\
+    Tempo de inferência & 7.19 $\pm$ 0.43 ms/amostra (NVIDIA GeForce GTX 1650, batch 1) \\
+    Tamanho do modelo & 16.81 MB (best.pt, fp32) \\
+    Hardware & NVIDIA GeForce GTX 1650 (3.6 GB, CUDA 12.4) · PyTorch 2.6.0+cu124 · 12 vCPUs · em CPU: 20.56 $\pm$ 0.54 ms/amostra \\
+    Seeds & 42, 123, 2026 (média $\pm$ desvio-padrão amostral, n=3) \\
+\hline
+\end{tabular}
+\end{table}

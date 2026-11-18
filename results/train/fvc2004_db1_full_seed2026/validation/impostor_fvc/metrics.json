@@ -1,0 +1,100 @@
+{
+  "modalidade": "Impressão digital (verificação 1:1)",
+  "dataset": "fvc2004_db1 / validation",
+  "cnn": "efficientnet_b0",
+  "pre_treinamento": "timm / ImageNet-1k",
+  "n_parametros": 4335740,
+  "dim_embedding": 256,
+  "matching": "cosseno",
+  "threshold": 0.20432139374242173,
+  "eer": 0.16781609195402303,
+  "auc": 0.9060344827586206,
+  "fmr": 0.18160919540229886,
+  "fnmr": 0.1488095238095238,
+  "tar_at_far_1": 0.24761904761904763,
+  "fta": 0.0,
+  "tempo_inferencia_ms": 7.095,
+  "tamanho_modelo_mb": 16.81,
+  "hardware": {
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "python": "3.12.3",
+    "cpu": "x86_64",
+    "cpu_count": 12,
+    "torch": "2.6.0+cu124",
+    "cuda_available": true,
+    "cuda": "12.4",
+    "gpu": "NVIDIA GeForce GTX 1650",
+    "gpu_memory_gb": 3.6
+  },
+  "seed": 2026,
+  "protocol": "protocols/fvc2004_db1/validation_pairs_fvc.csv",
+  "impostor_mode": "fvc",
+  "n_genuine": 840,
+  "n_impostor": 435,
+  "train_dataset": "fvc2004_db1",
+  "variant": "full",
+  "run": "fvc2004_db1_full_seed2026",
+  "threshold_rule": "eer_on_validation",
+  "threshold_source": "fvc2004_db1 / validation",
+  "threshold_timestamp": "2026-11-18T11:41:16-03:00",
+  "checkpoint_hash": "b03d4a3a8faa4ab7a13490382a1b87e311ee01a0be053681b09b964560cbaed8",
+  "timestamp": "2026-11-18T11:41:17-03:00",
+  "eer_threshold_own_set": 0.21727147100963703,
+  "tar_at_far": [
+    {
+      "far_target": 0.01,
+      "tar": 0.24761904761904763,
+      "threshold": 0.5133881279384678,
+      "fmr_achieved": 0.00919540229885063,
+      "n_impostor": 435,
+      "expected_false_accepts": 4.35,
+      "reliable": false
+    },
+    {
+      "far_target": 0.001,
+      "tar": 0.12380952380952381,
+      "threshold": 0.5986766524133509,
+      "fmr_achieved": 0.0,
+      "n_impostor": 435,
+      "expected_false_accepts": 0.43,
+      "reliable": false
+    }
+  ],
+  "d_prime": 1.9337002628017295,
+  "genuine_mean": 0.386560819876727,
+  "impostor_mean": 0.037855450447187404,
+  "fta_detail": {
+    "n_samples": 240,
+    "n_fta_samples": 0,
+    "n_pairs_protocol": 1275,
+    "n_pairs_fta": 0,
+    "n_genuine_fta": 0,
+    "n_impostor_fta": 0
+  },
+  "inference_timing": {
+    "device": "cuda",
+    "batch_size": 1,
+    "warmup": 10,
+    "runs": 100,
+    "mean_ms": 7.095,
+    "std_ms": 0.884,
+    "median_ms": 6.693
+  },
+  "inference_timing_cpu": {
+    "device": "cpu",
+    "batch_size": 1,
+    "warmup": 10,
+    "runs": 100,
+    "mean_ms": 17.841,
+    "std_ms": 1.04,
+    "median_ms": 17.716
+  },
+  "warnings": [
+    "TAR@FAR=1%: só 4.35 falsas aceitações esperadas com 435 impostores — estimativa instável",
+    "TAR@FAR=0.1%: só 0.43 falsas aceitações esperadas com 435 impostores — estimativa instável"
+  ],
+  "experiment": "results/train/fvc2004_db1_full_seed2026/validation",
+  "checkpoint": "checkpoints/fvc2004_db1_full_seed2026/best.pt",
+  "best_epoch": 35,
+  "scenario": "in-domain"
+}

@@ -85,3 +85,94 @@ def plot_pipeline(items: list[tuple[str, object]], out_path: str | Path, title: 
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
     return out_path
+
+
+# --------------------------------------------------------------------------- verificação (spec 05: REQ-MET-08)
+# Cada curva = (rótulo, scores genuínos, scores impostores). Estilos de linha distintos garantem
+# leitura em escala de cinza quando há mais de uma curva (ex.: as 3 seeds).
+_STYLES = [("k", "-"), ("0.35", "--"), ("0.55", "-."), ("0.2", ":"), ("0.65", (0, (5, 1, 1, 1)))]
+
+
+def _save(fig, out_path: str | Path) -> Path:
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+    return out_path
+
+
+def plot_roc(curves: list[tuple[str, np.ndarray, np.ndarray]], out_path: str | Path, title: str = "",
+             far_marks: tuple[float, ...] = (0.01, 0.001)) -> Path:
+    """ROC com FAR em escala log (a região de FAR baixo é a que importa em biometria)."""
+    from .metrics import auc, roc_curve
+
+    fig, ax = plt.subplots(figsize=(5.2, 4.4))
+    floor = 1.0
+    for k, (label, g, i) in enumerate(curves):
+        far, tar, _ = roc_curve(g, i)
+        floor = min(floor, 1.0 / len(i))
+        c, ls = _STYLES[k % len(_STYLES)]
+        ax.plot(np.maximum(far, 1.0 / len(i)), tar, color=c, ls=ls, lw=1.6, label=f"{label} (AUC {auc(g, i):.4f})")
+    for f in far_marks:
+        ax.axvline(f, color="0.75", lw=0.8, ls=":")
+        ax.text(f, 0.02, f" FAR={100 * f:g}%", fontsize=7, color="0.4", rotation=90, va="bottom")
+    ax.set_xscale("log"), ax.set_xlim(floor, 1.0), ax.set_ylim(0, 1.005)
+    ax.set_xlabel("FAR / FMR (escala log)"), ax.set_ylabel("TAR = 1 − FNMR")
+    ax.grid(alpha=0.3, which="both"), ax.legend(fontsize=8, loc="lower right")
+    ax.set_title("Curva ROC" + (f"\n{title}" if title else ""), fontsize=9)
+    return _save(fig, out_path)
+
+
+def plot_det(curves: list[tuple[str, np.ndarray, np.ndarray]], out_path: str | Path, title: str = "",
+             operating_points: list[tuple[str, float, float]] | None = None) -> Path:
+    """DET (FNMR × FMR em eixos de desvio normal), com o ponto de EER e pontos de operação (FMR, FNMR)."""
+    from scipy.stats import norm
+
+    from .metrics import eer, error_curves
+
+    ticks = np.array([0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.4, 0.6, 0.8])
+    lo, hi = 0.0005, 0.9
+    z = lambda p: norm.ppf(np.clip(p, lo, hi))  # noqa: E731
+    fig, ax = plt.subplots(figsize=(5.2, 4.6))
+    for k, (label, g, i) in enumerate(curves):
+        _, fmr, fnmr = error_curves(g, i)
+        e, _ = eer(g, i)
+        c, ls = _STYLES[k % len(_STYLES)]
+        ax.plot(z(fmr), z(fnmr), color=c, ls=ls, lw=1.6, label=f"{label} (EER {100 * e:.2f}%)")
+        ax.plot(z(e), z(e), "o", mfc="white", mec=c, ms=6)
+    for label, fmr_v, fnmr_v in operating_points or []:
+        ax.plot(z(fmr_v), z(fnmr_v), "kx", ms=8, mew=1.8, label=label)
+    ax.plot([z(lo), z(hi)], [z(lo), z(hi)], color="0.8", lw=0.8, ls="--")
+    ax.set_xticks(z(ticks)), ax.set_yticks(z(ticks))
+    lbl = [f"{100 * t:g}" for t in ticks]
+    ax.set_xticklabels(lbl, fontsize=8), ax.set_yticklabels(lbl, fontsize=8)
+    ax.set_xlim(z(lo), z(hi)), ax.set_ylim(z(lo), z(hi))
+    ax.set_xlabel("FMR (%)"), ax.set_ylabel("FNMR (%)")
+    ax.grid(alpha=0.3), ax.legend(fontsize=7.5, loc="lower left")
+    ax.set_title("Curva DET" + (f"\n{title}" if title else ""), fontsize=9)
+    return _save(fig, out_path)
+
+
+def plot_distributions(genuine: np.ndarray, impostor: np.ndarray, threshold: float, out_path: str | Path,
+                       title: str = "", threshold_label: str = "τ (validação)") -> Path:
+    """§15: histogramas normalizados genuíno × impostor com a linha vertical no threshold congelado.
+
+    Genuíno = barras escuras sólidas, impostor = contorno hachurado: distinguíveis em escala de cinza.
+    """
+    from .metrics import fmr_fnmr
+
+    g, i = np.asarray(genuine), np.asarray(impostor)
+    bins = np.linspace(min(g.min(), i.min(), threshold) - 0.02, max(g.max(), i.max(), threshold) + 0.02, 70)
+    fig, ax = plt.subplots(figsize=(6.4, 3.8))
+    ax.hist(i, bins=bins, density=True, histtype="stepfilled", facecolor="white", edgecolor="0.35",
+            hatch="////", lw=1.0, label=f"impostor (n={len(i):,})".replace(",", "."))
+    ax.hist(g, bins=bins, density=True, histtype="stepfilled", color="0.15", alpha=0.75,
+            label=f"genuíno (n={len(g):,})".replace(",", "."))
+    fmr, fnmr = fmr_fnmr(g, i, threshold)
+    ax.axvline(threshold, color="k", ls="--", lw=1.6,
+               label=f"{threshold_label} = {threshold:.4f}\nFMR {100 * fmr:.2f}% · FNMR {100 * fnmr:.2f}%")
+    ax.set_xlabel("score (similaridade de cosseno)"), ax.set_ylabel("densidade")
+    ax.grid(alpha=0.3), ax.legend(fontsize=8, loc="upper left")
+    ax.set_title("Distribuição dos scores" + (f"\n{title}" if title else ""), fontsize=9)
+    return _save(fig, out_path)

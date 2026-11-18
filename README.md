@@ -105,7 +105,16 @@ datasets/     dados originais (NÃO versionados)
 
 ## Resultados
 
-*TBD:* tabela padronizada (§26 do enunciado) em `results/summary/standard_table.md`.
+Tabela padronizada completa (§26 do enunciado): [`results/summary/standard_table.md`](results/summary/standard_table.md) (e versão LaTeX em [`results/summary/standard_table.tex`](results/summary/standard_table.tex)).
+
+**Experimento A — FVC2004 DB1 (`test`, 3 seeds: 42, 123, 2026):**
+
+| Modo de impostores | Pares (gen / imp) | Threshold τ (val) | EER | AUC | FMR (@τ) | FNMR (@τ) | TAR@FAR=1% | Tempo GPU / CPU |
+|---|---|---|---|---|---|---|---|---|
+| `exhaustive` (principal) | 560 / 12.160 | 0,2105 ± 0,0054 | **15,02% ± 0,64%** | **0,9262 ± 0,0048** | 15,69% ± 0,64% | 14,23% ± 0,81% | 36,79% ± 1,46% | 7,19 ± 0,43 ms / 20,56 ± 0,54 ms |
+| `fvc` (oficial FVC) | 560 / 190 | 0,2105 ± 0,0054 | 15,63% ± 1,05% | 0,9185 ± 0,0026 | 17,37% ± 1,90% | 14,23% ± 0,81% | 35,89% ± 13,70%* | 7,19 ± 0,43 ms / 20,56 ± 0,54 ms |
+
+*\*No modo oficial FVC há apenas 190 pares impostores no split de teste (1,9 falsas aceitações esperadas em FAR=1%).*
 
 ## Versão avaliada
 

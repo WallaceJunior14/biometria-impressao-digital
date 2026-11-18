@@ -33,12 +33,12 @@
 - [x] T34 `[P0]` Treino completo das seeds 42, 123 e 2026 (GTX 1650, local): EER val 14,73% / 14,36% / 14,85% — `results/train/`
 
 ## Fase 4 — Embeddings, threshold, Exp. A (specs 04, 05)
-- [ ] T40 `[P0]` `matching.py` + `extract_embeddings.py` (com tempo de inferência) — REQ-EMB-01, 02, REQ-MAT-01, 02
-- [ ] T41 `[P0]` `evaluate.py`: modo validação → `threshold.json`; modo teste → métricas — REQ-THR-01, 02, REQ-MET-05…08
-- [ ] T42 `[P0]` `plots.py`: ROC, DET, distribuições com τ
-- [ ] T43 `[P0]` Rodar o Exp. A nas 3 seeds
-- [ ] T44 `[P0]` `aggregate_seeds.py` + tabela padronizada §26 — REQ-MET-09, 10
-- [x] T45 `[P1]` `tests/test_metrics.py` — critérios spec 04/05 (feito junto com T31)
+- [x] T40 `[P0]` `matching.py` + `extract_embeddings.py` (com tempo de inferência) — REQ-EMB-01, 02, REQ-MAT-01, 02
+- [x] T41 `[P0]` `evaluate.py`: modo validação → `threshold.json`; modo teste → métricas — REQ-THR-01, 02, REQ-MET-05…08
+- [x] T42 `[P0]` `plots.py`: ROC, DET, distribuições com τ
+- [x] T43 `[P0]` Rodar o Exp. A nas 3 seeds (`results/A_fvc2004_seed*/`)
+- [x] T44 `[P0]` `aggregate_seeds.py` + tabela padronizada §26 (`results/summary/standard_table.md`) — REQ-MET-09, 10
+- [x] T45 `[P1]` `tests/test_metrics.py` — critérios spec 04/05 (feito junto com T31 + expandido na Fase 4)
 
 ## Fase 5 — Cross-dataset (spec 06)
 - [ ] T50 `[P0]` Exp. C: FVC2004 → FVC2002 (set A completo + pares de teste) — REQ-CROSS-01…04

@@ -1,0 +1,17 @@
+{
+  "value": 0.21353305074387563,
+  "rule": "eer_on_validation",
+  "source_split": "validation",
+  "source_dataset": "fvc2004_db1",
+  "impostor_mode": "exhaustive",
+  "checkpoint": "checkpoints/fvc2004_db1_full_seed42/best.pt",
+  "checkpoint_hash": "4f7464a37fb21a0b3a0b8494ba52346884c64453dd713bd4e7cf1704cbc3bb98",
+  "timestamp": "2026-11-18T11:40:36-03:00",
+  "validation": {
+    "eer": 0.14727011494252873,
+    "auc": 0.9182853978516694,
+    "d_prime": 2.0257027972915824,
+    "n_genuine": 840,
+    "n_impostor": 27840
+  }
+}

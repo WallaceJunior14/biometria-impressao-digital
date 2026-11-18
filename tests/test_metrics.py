@@ -77,3 +77,86 @@ def test_report_with_frozen_threshold():
     rep = verification_report([0.9, 0.8, 0.4], [0.1, 0.5, 0.2], threshold=0.45)
     assert rep["fmr"] == pytest.approx(1 / 3) and rep["fnmr"] == pytest.approx(1 / 3)
     assert {"eer", "auc", "d_prime", "tar_at_far"} <= rep.keys()
+
+
+# --------------------------------------------------------------------------- spec 04 & 05 (matching, threshold, schema)
+def test_cosine_self_orthogonal_and_opposite():  # REQ-MAT-01
+    from fingerprint.matching import cosine
+
+    v = np.array([3.0, 4.0, 0.0])  # não normalizado de propósito
+    u = np.array([0.0, 0.0, 5.0])
+    assert cosine(v, v) == pytest.approx(1.0)
+    assert cosine(v, u) == pytest.approx(0.0)
+    assert cosine(v, -v) == pytest.approx(-1.0)
+    batch = cosine(np.stack([v, v]), np.stack([v, u]))
+    assert np.allclose(batch, [1.0, 0.0])
+
+
+def test_scores_csv_columns_and_fta_accounting(tmp_path):  # REQ-MAT-02, REQ-MET-05
+    import pandas as pd
+
+    from fingerprint.matching import SCORE_COLUMNS, fta_pairs, read_scores, score_pairs, write_scores
+
+    pairs = pd.DataFrame([
+        {"amostra_1": "1_1.tif", "amostra_2": "1_2.tif", "tipo": "genuine"},
+        {"amostra_1": "1_1.tif", "amostra_2": "2_1.tif", "tipo": "impostor"},
+        {"amostra_1": "1_1.tif", "amostra_2": "3_1.tif", "tipo": "impostor"},  # 3_1 = FTA
+    ])
+    emb = {"1_1.tif": np.array([1.0, 0.0]), "1_2.tif": np.array([0.8, 0.6]), "2_1.tif": np.array([0.0, 1.0])}
+    fp = fta_pairs(pairs, {"3_1.tif"})
+    scores = score_pairs(pairs, emb)
+    assert len(scores) == fp["n_pairs_protocol"] - fp["n_pairs_fta"] == 2
+    out = write_scores(scores, tmp_path / "scores.csv")
+    header, first_row = out.read_text(encoding="utf-8").splitlines()[:2]
+    assert header == ",".join(SCORE_COLUMNS)
+    assert len(first_row.split(",")[-1].split(".")[1]) == 4  # 4 casas decimais
+    assert len(read_scores(out)) == 2
+
+
+def test_threshold_freeze_and_tamper_detection(tmp_path):  # REQ-THR-01, REQ-THR-02, CONST-03
+    from fingerprint.evaluation import ThresholdError, load_threshold, save_threshold
+
+    ckpt = tmp_path / "best.pt"
+    ckpt.write_bytes(b"weights-v1")
+    thr_file = tmp_path / "threshold.json"
+
+    with pytest.raises(ThresholdError):  # teste sem validação prévia → aborta
+        load_threshold(thr_file, ckpt)
+
+    rep = verification_report([0.8, 0.9], [0.1, 0.2])
+    saved = save_threshold(thr_file, rep["eer_threshold"], ckpt, source_split="validation",
+                           dataset="fvc2004_db1", impostor_mode="exhaustive", report=rep)
+    loaded = load_threshold(thr_file, ckpt)
+    assert loaded["value"] == pytest.approx(saved["value"])
+
+    ckpt.write_bytes(b"weights-v2-modified")
+    with pytest.raises(ThresholdError):  # checkpoint mudou → threshold antigo inválido
+        load_threshold(thr_file, ckpt)
+
+
+def test_experiment_a_artifacts_and_schema():  # REQ-MET-07, REQ-THR-01, REQ-THR-02
+    import json
+    from datetime import datetime
+
+    from fingerprint.evaluation import validate_metrics
+    from fingerprint.matching import read_scores
+    from fingerprint.utils import PROJECT_ROOT
+
+    summary = PROJECT_ROOT / "results" / "summary" / "A_fvc2004_mean_std.json"
+    if not summary.exists():
+        pytest.skip("Experimento A ainda não executado")
+    agg = json.loads(summary.read_text(encoding="utf-8"))
+    assert agg["n_seeds"] == 3 and agg["seeds"] == [42, 123, 2026]
+    assert (PROJECT_ROOT / "results" / "summary" / "standard_table.md").exists()
+
+    for seed in (42, 123, 2026):
+        thr = json.loads((PROJECT_ROOT / f"results/train/fvc2004_db1_full_seed{seed}/threshold.json").read_text())
+        exp_dir = PROJECT_ROOT / f"results/A_fvc2004_seed{seed}"
+        m = json.loads((exp_dir / "metrics.json").read_text(encoding="utf-8"))
+        validate_metrics(m)
+        assert m["threshold"] == pytest.approx(thr["value"])
+        assert datetime.fromisoformat(thr["timestamp"]) <= datetime.fromisoformat(m["timestamp"])
+        scores = read_scores(exp_dir / "scores.csv")
+        assert len(scores) == m["n_genuine"] + m["n_impostor"] == 12_720
+        for fig in ("roc.png", "det.png", "distributions.png"):
+            assert (exp_dir / fig).exists()
