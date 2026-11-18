@@ -19,8 +19,8 @@ Projeto final da disciplina de Biometria, UTFPR Ponta Grossa, **Dupla 4**.
 | Matching | similaridade de cosseno |
 | Threshold | ponto de EER na **validação**, congelado antes do teste |
 | Seeds | protocolo: 42 · treino: 42, 123, 2026 |
-| Nº de parâmetros / tamanho | *TBD* |
-| Hardware | *TBD (GPU usada no treino)* |
+| Nº de parâmetros / tamanho | 4,34 M (inferência, sem ArcFace) / 16,8 MB (`best.pt`) |
+| Hardware | NVIDIA GeForce GTX 1650 (4 GB), PyTorch 2.6 + CUDA 12.4, AMP; ~6 min por seed |
 
 ## Pré-processamento
 

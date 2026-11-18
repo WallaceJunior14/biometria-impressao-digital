@@ -30,7 +30,7 @@
 - [x] T32 `[P0]` `train.py` com validação por EER, early stopping, model card — REQ-TRN-01…08, REQ-MOD-03
 - [x] T33 `[P0]` Treino de sanidade em CPU (16 dedos, 6 épocas): EER val 40% → 33%
 - [x] T33b `[P0]` `setup_datasets.py` (download oficial + MD5) e `notebooks/colab_train.ipynb`
-- [ ] T34 `[P0]` Treino completo das seeds 42, 123 e 2026 no Colab — *responsável: dupla*
+- [x] T34 `[P0]` Treino completo das seeds 42, 123 e 2026 (GTX 1650, local): EER val 14,73% / 14,36% / 14,85% — `results/train/`
 
 ## Fase 4 — Embeddings, threshold, Exp. A (specs 04, 05)
 - [ ] T40 `[P0]` `matching.py` + `extract_embeddings.py` (com tempo de inferência) — REQ-EMB-01, 02, REQ-MAT-01, 02
