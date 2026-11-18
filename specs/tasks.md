@@ -51,9 +51,9 @@
 - [ ] T62 `[P2]` Ablação `no_roi` — REQ-ABL-05
 
 ## Fase 7 — Erros e entrega (spec 09)
-- [ ] T70 `[P0]` `error_analysis.py` + `error_cases.md` com hipóteses — REQ-ERR-01…04
-- [ ] T71 `[P2]` Grad-CAM nos erros — REQ-ERR-05
-- [ ] T72 `[P0]` `run_all.sh` reproduzindo tudo
-- [ ] T73 `[P0]` README final (todos os itens da §23 + hardware real)
+- [x] T70 `[P0]` `error_analysis.py` + `results/errors/error_cases.md` com hipóteses (3 FM + 3 FNM in-domain e cross-dataset) — REQ-ERR-01…04
+- [x] T71 `[P2]` Grad-CAM de similaridade nos casos de erro (`results/errors/` e `paper/figures/`) — REQ-ERR-05
+- [x] T72 `[P0]` `run_all.sh` reproduzindo todo o pipeline na ordem correta
+- [x] T73 `[P0]` README final (todos os itens da §23 + hardware real + tabelas de todos os experimentos)
 - [ ] T74 `[P0]` Publicar o repositório (GitHub) + tag `final-v1.0`
 - [ ] T75 `[P0]` Artigo (6–8 págs) em `paper/` e apresentação de 10 min

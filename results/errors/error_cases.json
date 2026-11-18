@@ -1,0 +1,623 @@
+{
+  "timestamp": "2026-11-18T12:43:10-03:00",
+  "experiments": [
+    {
+      "exp": "A_fvc2004_seed42",
+      "dataset": "fvc2004_db1",
+      "split": "test",
+      "threshold": 0.21353305074387563,
+      "eer": 0.15714285714285714,
+      "fmr": 0.16430921052631578,
+      "fnmr": 0.15,
+      "n_total_fm": 1998,
+      "n_total_fnm": 84,
+      "fallback_fm": false,
+      "fallback_fnm": false,
+      "cases": [
+        {
+          "exp": "A_fvc2004_seed42",
+          "dataset": "fvc2004_db1",
+          "split": "test",
+          "error_type": "FM",
+          "rank": 1,
+          "score": 0.7704,
+          "threshold": 0.2135,
+          "margin": 0.5569,
+          "causes": "Pressão/distorção severa (8ª impressão) + macro-geometria oval e loop convergente",
+          "hypothesis": "Ambas são as 8ªs impressões (capturas com distorção elástica intencional da FVC2004) e apresentam a mesma silhueta oval vertical centrada (fg=31% e 29%) e alto contraste (std_ROI=0,35 e 0,39), com zonas escuras saturadas por forte pressão no topo de 65_8. O fluxo global de cristas em arco/loop vertical coincide, e o Grad-CAM confirma forte ativação na região do núcleo e na base da polpa digital.",
+          "figure": "results/errors/A_fvc2004_seed42/FM_1_9_8_vs_65_8.png",
+          "sample_1": {
+            "name": "9_8.tif",
+            "crop_box": [
+              88,
+              64,
+              400
+            ],
+            "foreground_px": 94994,
+            "fg_frac": 0.3092,
+            "roi_std": 0.3511,
+            "roi_mean": 0.525,
+            "global_std": 0.2938,
+            "centroid_norm": [
+              0.451,
+              0.551
+            ],
+            "orientation_deg": 9.4
+          },
+          "sample_2": {
+            "name": "65_8.tif",
+            "crop_box": [
+              119,
+              37,
+              400
+            ],
+            "foreground_px": 89908,
+            "fg_frac": 0.2927,
+            "roi_std": 0.3889,
+            "roi_mean": 0.5044,
+            "global_std": 0.3084,
+            "centroid_norm": [
+              0.499,
+              0.494
+            ],
+            "orientation_deg": -1.3
+          }
+        },
+        {
+          "exp": "A_fvc2004_seed42",
+          "dataset": "fvc2004_db1",
+          "split": "test",
+          "error_type": "FM",
+          "rank": 2,
+          "score": 0.7636,
+          "threshold": 0.2135,
+          "margin": 0.5501,
+          "causes": "Mesma orientação global oblíqua e silhueta elíptica inclinada à direita",
+          "hypothesis": "Os dedos 65 e 67 exibem área útil e contraste quase idênticos (fg=29%, std_ROI=0,33 em 65_5 vs fg=31%, std_ROI=0,35 em 67_5), ambos com a impressão inclinada para a direita e feixes de cristas curvas de mesma frequência espacial. O Grad-CAM mostra resposta concentrada nas cristas oblíquas do núcleo superior de 65_5 e do eixo central-inferior de 67_5.",
+          "figure": "results/errors/A_fvc2004_seed42/FM_2_65_5_vs_67_5.png",
+          "sample_1": {
+            "name": "65_5.tif",
+            "crop_box": [
+              177,
+              23,
+              400
+            ],
+            "foreground_px": 87900,
+            "fg_frac": 0.2861,
+            "roi_std": 0.3321,
+            "roi_mean": 0.6992,
+            "global_std": 0.2237,
+            "centroid_norm": [
+              0.589,
+              0.465
+            ],
+            "orientation_deg": -10.9
+          },
+          "sample_2": {
+            "name": "67_5.tif",
+            "crop_box": [
+              145,
+              38,
+              400
+            ],
+            "foreground_px": 96090,
+            "fg_frac": 0.3128,
+            "roi_std": 0.3498,
+            "roi_mean": 0.6742,
+            "global_std": 0.2472,
+            "centroid_norm": [
+              0.539,
+              0.497
+            ],
+            "orientation_deg": 0.5
+          }
+        },
+        {
+          "exp": "A_fvc2004_seed42",
+          "dataset": "fvc2004_db1",
+          "split": "test",
+          "error_type": "FM",
+          "rank": 3,
+          "score": 0.6961,
+          "threshold": 0.2135,
+          "margin": 0.4826,
+          "causes": "Recorrência de impostor (dedos 65 × 67) por semelhança de classe macroscópica (loop)",
+          "hypothesis": "Segundo par entre as identidades 65 e 67 no top-3 de falsos matches: mesmo com 65_2 tendo contato mais estreito e alongado junto à borda superior (fg=17%, std_ROI=0,28), a curvatura do loop central e a frequência inter-cristas coincidem com as de 67_5 (fg=31%, std_ROI=0,35). O Grad-CAM acende exatamente sobre o centro do loop em ambas as amostras, mostrando que o Global Average Pooling (GAP) agrega os mesmos descritores de textura local sem verificar a geometria global de minúcias.",
+          "figure": "results/errors/A_fvc2004_seed42/FM_3_65_2_vs_67_5.png",
+          "sample_1": {
+            "name": "65_2.tif",
+            "crop_box": [
+              182,
+              -48,
+              400
+            ],
+            "foreground_px": 53720,
+            "fg_frac": 0.1749,
+            "roi_std": 0.2779,
+            "roi_mean": 0.7972,
+            "global_std": 0.1396,
+            "centroid_norm": [
+              0.597,
+              0.316
+            ],
+            "orientation_deg": 19.8
+          },
+          "sample_2": {
+            "name": "67_5.tif",
+            "crop_box": [
+              145,
+              38,
+              400
+            ],
+            "foreground_px": 96090,
+            "fg_frac": 0.3128,
+            "roi_std": 0.3498,
+            "roi_mean": 0.6742,
+            "global_std": 0.2472,
+            "centroid_norm": [
+              0.539,
+              0.497
+            ],
+            "orientation_deg": 0.5
+          }
+        },
+        {
+          "exp": "A_fvc2004_seed42",
+          "dataset": "fvc2004_db1",
+          "split": "test",
+          "error_type": "FNM",
+          "rank": 1,
+          "score": -0.128,
+          "threshold": 0.2135,
+          "margin": -0.3415,
+          "causes": "Diferença severa de largura de contato (pressão alta vs. contato estreito/seco) + deformação elástica",
+          "hypothesis": "Em 54_3 o dedo foi pressionado com força na metade inferior do sensor (fg=32%, std_ROI=0,32), gerando uma impressão larga com arcos superiores espessos; já em 54_7 o apoio foi leve e estreito (fg=23%, std_ROI=0,27), com bordas ressecadas/fragmentadas e curvatura aparente muito mais fechada. A mudança drástica de escala transversal da polpa e de espessura das cristas leva o modelo a ativar regiões incompatíveis no Grad-CAM (score = -0,1280 < τ = 0,2135).",
+          "figure": "results/errors/A_fvc2004_seed42/FNM_1_54_3_vs_54_7.png",
+          "sample_1": {
+            "name": "54_3.tif",
+            "crop_box": [
+              101,
+              115,
+              400
+            ],
+            "foreground_px": 97166,
+            "fg_frac": 0.3163,
+            "roi_std": 0.319,
+            "roi_mean": 0.572,
+            "global_std": 0.2679,
+            "centroid_norm": [
+              0.471,
+              0.656
+            ],
+            "orientation_deg": -8.5
+          },
+          "sample_2": {
+            "name": "54_7.tif",
+            "crop_box": [
+              112,
+              108,
+              400
+            ],
+            "foreground_px": 71430,
+            "fg_frac": 0.2325,
+            "roi_std": 0.2732,
+            "roi_mean": 0.7903,
+            "global_std": 0.1587,
+            "centroid_norm": [
+              0.487,
+              0.643
+            ],
+            "orientation_deg": 39.0
+          }
+        },
+        {
+          "exp": "A_fvc2004_seed42",
+          "dataset": "fvc2004_db1",
+          "split": "test",
+          "error_type": "FNM",
+          "rank": 2,
+          "score": -0.1129,
+          "threshold": 0.2135,
+          "margin": -0.3264,
+          "causes": "Saturação por pressão/umidade no topo de 20_3 + rotação e corte de área útil",
+          "hypothesis": "Enquanto 20_2 (fg=30%, std_ROI=0,33) preserva bem o núcleo espiralado e as cristas ao redor, em 20_3 (fg=21%, std_ROI=0,35) a área de contato diminuiu em um terço e a metade superior sofreu forte esmagamento/saturação (cristas coladas formando uma mancha escura contínua), além de rotação entre as capturas. O colapso de textura no topo de 20_3 desloca a ativação do Grad-CAM para a base (score = -0,1129).",
+          "figure": "results/errors/A_fvc2004_seed42/FNM_2_20_2_vs_20_3.png",
+          "sample_1": {
+            "name": "20_2.tif",
+            "crop_box": [
+              80,
+              28,
+              400
+            ],
+            "foreground_px": 91556,
+            "fg_frac": 0.298,
+            "roi_std": 0.329,
+            "roi_mean": 0.501,
+            "global_std": 0.2905,
+            "centroid_norm": [
+              0.437,
+              0.475
+            ],
+            "orientation_deg": -0.1
+          },
+          "sample_2": {
+            "name": "20_3.tif",
+            "crop_box": [
+              93,
+              20,
+              400
+            ],
+            "foreground_px": 65716,
+            "fg_frac": 0.2139,
+            "roi_std": 0.3454,
+            "roi_mean": 0.5306,
+            "global_std": 0.2501,
+            "centroid_norm": [
+              0.457,
+              0.459
+            ],
+            "orientation_deg": -0.1
+          }
+        },
+        {
+          "exp": "A_fvc2004_seed42",
+          "dataset": "fvc2004_db1",
+          "split": "test",
+          "error_type": "FNM",
+          "rank": 3,
+          "score": -0.107,
+          "threshold": 0.2135,
+          "margin": -0.3205,
+          "causes": "Baixa qualidade local (topo saturado em 20_3) + diferença de inclinação e pressão em 20_4",
+          "hypothesis": "Segundo falso non-match envolvendo a amostra degradada 20_3 (fg=21%): comparada a 20_4 (fg=24%, std_ROI=0,33, onde o dedo está levemente inclinado para a direita e o núcleo central é nítido), a saturação escura no terço superior de 20_3 mascara as bifurcações ao redor do núcleo, fazendo com que os vetores 256-d fiquem quase ortogonais (score = -0,1070).",
+          "figure": "results/errors/A_fvc2004_seed42/FNM_3_20_3_vs_20_4.png",
+          "sample_1": {
+            "name": "20_3.tif",
+            "crop_box": [
+              93,
+              20,
+              400
+            ],
+            "foreground_px": 65716,
+            "fg_frac": 0.2139,
+            "roi_std": 0.3454,
+            "roi_mean": 0.5306,
+            "global_std": 0.2501,
+            "centroid_norm": [
+              0.457,
+              0.459
+            ],
+            "orientation_deg": -0.1
+          },
+          "sample_2": {
+            "name": "20_4.tif",
+            "crop_box": [
+              58,
+              -12,
+              400
+            ],
+            "foreground_px": 74176,
+            "fg_frac": 0.2415,
+            "roi_std": 0.3253,
+            "roi_mean": 0.5376,
+            "global_std": 0.2544,
+            "centroid_norm": [
+              0.403,
+              0.392
+            ],
+            "orientation_deg": -38.7
+          }
+        }
+      ]
+    },
+    {
+      "exp": "C_fvc2004_to_fvc2002_seed42",
+      "dataset": "fvc2002_db1",
+      "split": "full",
+      "threshold": 0.21353305074387563,
+      "eer": 0.16428571428571428,
+      "fmr": 0.21313131313131314,
+      "fnmr": 0.12642857142857142,
+      "n_total_fm": 1055,
+      "n_total_fnm": 354,
+      "fallback_fm": false,
+      "fallback_fnm": false,
+      "cases": [
+        {
+          "exp": "C_fvc2004_to_fvc2002_seed42",
+          "dataset": "fvc2002_db1",
+          "split": "full",
+          "error_type": "FM",
+          "rank": 1,
+          "score": 0.7014,
+          "threshold": 0.2135,
+          "margin": 0.4879,
+          "causes": "Fluxo diagonal idêntico em loop inclinado à direita + alta ocupação da janela no sensor 388×374",
+          "hypothesis": "Ambas as impressões (7_1 com fg=65%, std_ROI=0,33; 53_1 com fg=51%, std_ROI=0,24) apresentam um loop acentuadamente inclinado para a direita com longos feixes de cristas diagonais paralelas. Sem fine-tuning no sensor Identix TouchView II, os filtros direcionais da CNN respondem com alta intensidade a essa mesma orientação diagonal dominante (score = 0,7014).",
+          "figure": "results/errors/C_fvc2004_to_fvc2002_seed42/FM_1_7_1_vs_53_1.png",
+          "sample_1": {
+            "name": "7_1.tif",
+            "crop_box": [
+              -1,
+              12,
+              400
+            ],
+            "foreground_px": 93950,
+            "fg_frac": 0.6474,
+            "roi_std": 0.3291,
+            "roi_mean": 0.6554,
+            "global_std": 0.3108,
+            "centroid_norm": [
+              0.513,
+              0.566
+            ],
+            "orientation_deg": -58.6
+          },
+          "sample_2": {
+            "name": "53_1.tif",
+            "crop_box": [
+              -34,
+              -37,
+              400
+            ],
+            "foreground_px": 74558,
+            "fg_frac": 0.5138,
+            "roi_std": 0.2391,
+            "roi_mean": 0.7784,
+            "global_std": 0.2035,
+            "centroid_norm": [
+              0.427,
+              0.435
+            ],
+            "orientation_deg": -50.7
+          }
+        },
+        {
+          "exp": "C_fvc2004_to_fvc2002_seed42",
+          "dataset": "fvc2002_db1",
+          "split": "full",
+          "error_type": "FM",
+          "rank": 2,
+          "score": 0.7012,
+          "threshold": 0.2135,
+          "margin": 0.4877,
+          "causes": "Silhueta oval vertical centrada + mesma estrutura concêntrica de núcleo",
+          "hypothesis": "As amostras 27_1 (fg=45%, std_ROI=0,32) e 59_1 (fg=58%, std_ROI=0,27) estão perfeitamente centradas no quadro 388×374 da FVC2002 e exibem arcos superiores e núcleo central com a mesma distribuição espacial após o redimensionamento para 224×224. O Grad-CAM mostra ativação quase idêntica no flanco esquerdo do núcleo nas duas imagens (score = 0,7012).",
+          "figure": "results/errors/C_fvc2004_to_fvc2002_seed42/FM_2_27_1_vs_59_1.png",
+          "sample_1": {
+            "name": "27_1.tif",
+            "crop_box": [
+              -12,
+              -13,
+              400
+            ],
+            "foreground_px": 65418,
+            "fg_frac": 0.4508,
+            "roi_std": 0.3188,
+            "roi_mean": 0.7557,
+            "global_std": 0.2451,
+            "centroid_norm": [
+              0.486,
+              0.499
+            ],
+            "orientation_deg": -29.2
+          },
+          "sample_2": {
+            "name": "59_1.tif",
+            "crop_box": [
+              -24,
+              -23,
+              400
+            ],
+            "foreground_px": 83538,
+            "fg_frac": 0.5757,
+            "roi_std": 0.2719,
+            "roi_mean": 0.765,
+            "global_std": 0.2357,
+            "centroid_norm": [
+              0.453,
+              0.475
+            ],
+            "orientation_deg": -2.3
+          }
+        },
+        {
+          "exp": "C_fvc2004_to_fvc2002_seed42",
+          "dataset": "fvc2002_db1",
+          "split": "full",
+          "error_type": "FM",
+          "rank": 3,
+          "score": 0.6789,
+          "threshold": 0.2135,
+          "margin": 0.4654,
+          "causes": "Geometria e estatísticas radiométricas idênticas (fg=51%, std_ROI=0,24) + falhas de pele seca",
+          "hypothesis": "Coincidência estrutural notável: 71_1 e 80_1 têm exatamente a mesma fração de área útil (fg=51%) e o mesmo desvio-padrão na ROI (std_ROI=0,24), ambas preenchendo uma faixa vertical do topo à base do sensor com cristas arqueadas intercaladas por micro-falhas transversais de pele seca. O GAP resume essa textura granulada e alongada em embeddings muito próximos (score = 0,6789).",
+          "figure": "results/errors/C_fvc2004_to_fvc2002_seed42/FM_3_71_1_vs_80_1.png",
+          "sample_1": {
+            "name": "71_1.tif",
+            "crop_box": [
+              15,
+              -14,
+              400
+            ],
+            "foreground_px": 73692,
+            "fg_frac": 0.5078,
+            "roi_std": 0.2403,
+            "roi_mean": 0.8333,
+            "global_std": 0.1906,
+            "centroid_norm": [
+              0.555,
+              0.498
+            ],
+            "orientation_deg": 20.0
+          },
+          "sample_2": {
+            "name": "80_1.tif",
+            "crop_box": [
+              -13,
+              -16,
+              400
+            ],
+            "foreground_px": 73466,
+            "fg_frac": 0.5063,
+            "roi_std": 0.2413,
+            "roi_mean": 0.832,
+            "global_std": 0.1913,
+            "centroid_norm": [
+              0.483,
+              0.492
+            ],
+            "orientation_deg": -40.7
+          }
+        },
+        {
+          "exp": "C_fvc2004_to_fvc2002_seed42",
+          "dataset": "fvc2002_db1",
+          "split": "full",
+          "error_type": "FNM",
+          "rank": 1,
+          "score": -0.2179,
+          "threshold": 0.2135,
+          "margin": -0.4314,
+          "causes": "Rotação acentuada em sentidos opostos entre capturas + mudança de contraste (std 0,32 vs 0,37)",
+          "hypothesis": "Em 6_1 (fg=50%, std_ROI=0,32) o dedo está inclinado para a esquerda (cristas correndo na diagonal superior-esquerda → inferior-direita), enquanto em 6_6 (fg=59%, std_ROI=0,37) o dedo foi apoiado com maior pressão e girado para o lado oposto, deslocando o núcleo para a metade inferior. Como visto no Experimento D, rotações combinadas acima de ~25° derrubam fortemente o score de cosseno (score = -0,2179).",
+          "figure": "results/errors/C_fvc2004_to_fvc2002_seed42/FNM_1_6_1_vs_6_6.png",
+          "sample_1": {
+            "name": "6_1.tif",
+            "crop_box": [
+              -21,
+              24,
+              400
+            ],
+            "foreground_px": 72886,
+            "fg_frac": 0.5023,
+            "roi_std": 0.3202,
+            "roi_mean": 0.6386,
+            "global_std": 0.29,
+            "centroid_norm": [
+              0.46,
+              0.599
+            ],
+            "orientation_deg": 33.2
+          },
+          "sample_2": {
+            "name": "6_6.tif",
+            "crop_box": [
+              4,
+              -6,
+              400
+            ],
+            "foreground_px": 85000,
+            "fg_frac": 0.5858,
+            "roi_std": 0.3656,
+            "roi_mean": 0.6261,
+            "global_std": 0.3351,
+            "centroid_norm": [
+              0.525,
+              0.519
+            ],
+            "orientation_deg": 1.8
+          }
+        },
+        {
+          "exp": "C_fvc2004_to_fvc2002_seed42",
+          "dataset": "fvc2002_db1",
+          "split": "full",
+          "error_type": "FNM",
+          "rank": 2,
+          "score": -0.2175,
+          "threshold": 0.2135,
+          "margin": -0.431,
+          "causes": "Deslocamento lateral até a borda do prisma em 40_6 + baixa qualidade / pele muito seca em 40_7",
+          "hypothesis": "Em 40_6 (fg=67%, std_ROI=0,28) o dedo foi encostado na borda direita do sensor (aparecendo inclusive um traço vertical escuro do limite do prisma à direita na janela de 400 px), com cristas contínuas e fortes. Já em 40_7 (fg=45%, std_ROI=0,25) o contato foi muito fraco/seco, fragmentando as cristas da metade inferior em pontilhados desconexos. A diferença de textura (contínua vs. pontilhada) impede o matching (score = -0,2175).",
+          "figure": "results/errors/C_fvc2004_to_fvc2002_seed42/FNM_2_40_6_vs_40_7.png",
+          "sample_1": {
+            "name": "40_6.tif",
+            "crop_box": [
+              39,
+              -14,
+              400
+            ],
+            "foreground_px": 96968,
+            "fg_frac": 0.6682,
+            "roi_std": 0.2802,
+            "roi_mean": 0.7339,
+            "global_std": 0.2622,
+            "centroid_norm": [
+              0.615,
+              0.496
+            ],
+            "orientation_deg": -46.9
+          },
+          "sample_2": {
+            "name": "40_7.tif",
+            "crop_box": [
+              3,
+              -2,
+              400
+            ],
+            "foreground_px": 65436,
+            "fg_frac": 0.4509,
+            "roi_std": 0.2538,
+            "roi_mean": 0.8539,
+            "global_std": 0.1926,
+            "centroid_norm": [
+              0.522,
+              0.529
+            ],
+            "orientation_deg": 20.5
+          }
+        },
+        {
+          "exp": "C_fvc2004_to_fvc2002_seed42",
+          "dataset": "fvc2002_db1",
+          "split": "full",
+          "error_type": "FNM",
+          "rank": 3,
+          "score": -0.1525,
+          "threshold": 0.2135,
+          "margin": -0.366,
+          "causes": "Captura parcial extrema na borda inferior (6_5) vs. impressão completa (6_6)",
+          "hypothesis": "Caso exemplar de captura parcial: em 6_5 (fg=28%, std_ROI=0,27) apenas a metade superior da polpa digital tocou a base do sensor (toda a metade superior do quadro está vazia), enquanto 6_6 (fg=59%, std_ROI=0,37) mostra a impressão completa com alta pressão. Mesmo após o recorte centrado no centroide da ROI, 6_5 ocupa uma área pequena cercada de fundo cinza na imagem 224×224, gerando score = -0,1525.",
+          "figure": "results/errors/C_fvc2004_to_fvc2002_seed42/FNM_3_6_5_vs_6_6.png",
+          "sample_1": {
+            "name": "6_5.tif",
+            "crop_box": [
+              -3,
+              75,
+              400
+            ],
+            "foreground_px": 40606,
+            "fg_frac": 0.2798,
+            "roi_std": 0.2678,
+            "roi_mean": 0.7864,
+            "global_std": 0.1725,
+            "centroid_norm": [
+              0.507,
+              0.735
+            ],
+            "orientation_deg": 33.6
+          },
+          "sample_2": {
+            "name": "6_6.tif",
+            "crop_box": [
+              4,
+              -6,
+              400
+            ],
+            "foreground_px": 85000,
+            "fg_frac": 0.5858,
+            "roi_std": 0.3656,
+            "roi_mean": 0.6261,
+            "global_std": 0.3351,
+            "centroid_norm": [
+              0.525,
+              0.519
+            ],
+            "orientation_deg": 1.8
+          }
+        }
+      ]
+    }
+  ]
+}

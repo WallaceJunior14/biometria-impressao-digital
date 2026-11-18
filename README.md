@@ -2,25 +2,26 @@
 
 Projeto final da disciplina de Biometria, UTFPR Ponta Grossa, **Dupla 4**.
 
-> 🚧 Em desenvolvimento (Spec-Driven Development). As seções marcadas com *TBD* serão preenchidas com os valores reais ao final dos experimentos.
-
-## Resumo
+## Resumo (§23)
 
 | Item | Valor |
 |---|---|
 | Modalidade | Impressão digital, verificação 1:1 |
-| Base principal | FVC2004 DB1 (desenvolvimento / fine-tuning) |
-| Segunda base | FVC2002 DB1 (cross-dataset, sem fine-tuning) |
-| CNN | EfficientNet-B0 (`timm`) |
+| Base principal | FVC2004 DB1 — sensor óptico CrossMatch V300, 640×480 px @ 500 dpi (880 imagens: 100 dedos set A + 10 set B × 8 impressões) |
+| Segunda base | FVC2002 DB1 — sensor óptico Identix TouchView II, 388×374 px @ 500 dpi (880 imagens: cross-dataset, sem fine-tuning) |
+| CNN | EfficientNet-B0 (`timm 1.0.31`) + `Dropout(0.2)` + `Linear(1280→256, sem bias)` + `BatchNorm1d(256)` + normalização L2 |
 | Pré-treinamento | ImageNet-1k (pesos `timm`) |
-| Camadas congeladas | stem + 3 primeiros blocos até a época 5; depois, tudo treinável |
-| Função de perda | ArcFace (s=30, m=0,5) |
-| Embedding | 256-d, L2-normalizado |
-| Matching | similaridade de cosseno |
-| Threshold | ponto de EER na **validação**, congelado antes do teste |
-| Seeds | protocolo: 42 · treino: 42, 123, 2026 |
-| Nº de parâmetros / tamanho | 4,34 M (inferência, sem ArcFace) / 16,8 MB (`best.pt`) |
-| Hardware | NVIDIA GeForce GTX 1650 (4 GB), PyTorch 2.6 + CUDA 12.4, AMP; ~6 min por seed |
+| Camadas congeladas | stem + 3 primeiros blocos nas épocas 1–4; a partir da época 5, backbone inteiro treinável |
+| Função de perda | ArcFace ($s=30$, $m=0{,}5$, descartada na inferência — `CONST-01`) |
+| Otimizador / Treino | AdamW ($\text{lr}_{\text{backbone}}=10^{-4}$, $\text{lr}_{\text{head}}=10^{-3}$, $\text{wd}=10^{-4}$), Cosine Annealing até 60 épocas, early stopping por EER de validação (paciência 10), batch 32, AMP fp16 |
+| Embedding | 256-d, float32, L2-normalizado ($\|e\|_2 = 1$) |
+| Matching | similaridade de cosseno $\langle e_1, e_2 \rangle \in [-1, 1]$ |
+| Threshold | ponto de EER na **validação**, salvo em `threshold.json` (vinculado ao SHA-256 do checkpoint) e congelado antes do teste |
+| Seeds | protocolo: `42` · treino: `42`, `123`, `2026` |
+| Nº de parâmetros / tamanho | 4.335.740 (4,34 M na inferência, sem ArcFace) / 16,81 MB (`best.pt`) |
+| Tempo médio de inferência | 7,19 ± 0,43 ms/amostra em GPU (batch 1) · 20,56 ± 0,54 ms/amostra em CPU (batch 1) |
+| Ambiente / Bibliotecas | Python 3.12.3, PyTorch 2.6.0+cu124, `timm` 1.0.31, OpenCV 4.13, NumPy 2.4, SciPy 1.17, Pandas 3.0, Matplotlib 3.10 |
+| Hardware | NVIDIA GeForce GTX 1650 (4 GB VRAM, CUDA 12.4), CPU x86_64 (12 vCPUs), Linux; ~5,8 min de treino por seed |
 
 ## Pré-processamento
 
@@ -81,9 +82,36 @@ python train.py --seed 42           # repetir com --seed 123 e --seed 2026
 
 Saídas: `checkpoints/<run>/best.pt` (não versionado) e `results/train/<run>/` (`history.csv`, `training_curves.png`, `model_card.json`).
 
-## Reproduzir os resultados
+## Reproduzir todos os resultados do artigo
 
-*TBD:* comandos finais em `run_all.sh`. Comandos previstos em [`specs/plan.md`](specs/plan.md#comandos-alvo-readme).
+Com um único comando (baixa os datasets oficiais se necessário, confere os hashes do protocolo, pré-processa, treina ou usa os checkpoints existentes, executa os Experimentos A, C, D, o estudo de ablação, a análise de erros com Grad-CAM, gera todas as tabelas em `results/summary/` e roda os testes automatizados):
+
+```bash
+bash run_all.sh                 # executa o pipeline completo (treina se checkpoints/ não existir)
+bash run_all.sh --eval-only     # apenas reavalia checkpoints já treinados e regenera figuras/tabelas
+bash run_all.sh --retrain       # força novo treino do zero das 3 seeds e da ablação
+```
+
+Comandos passo a passo:
+
+```bash
+python setup_datasets.py
+python make_protocols.py --verify
+python preprocess.py --config config.yaml
+for s in 42 123 2026; do
+    python train.py --config config.yaml --seed $s
+    python evaluate.py --config config.yaml --checkpoint checkpoints/fvc2004_db1_full_seed$s/best.pt --split validation
+    python evaluate.py --config config.yaml --checkpoint checkpoints/fvc2004_db1_full_seed$s/best.pt --split test
+    python evaluate.py --config config.yaml --checkpoint checkpoints/fvc2004_db1_full_seed$s/best.pt --target fvc2002_db1 --split full
+    python evaluate.py --config config.yaml --checkpoint checkpoints/fvc2004_db1_full_seed$s/best.pt --target fvc2002_db1 --split test
+done
+python extract_embeddings.py --config config.yaml --checkpoint checkpoints/fvc2004_db1_full_seed42/best.pt --split test
+python robustness.py --config config.yaml
+python ablation.py --config config.yaml --variant no_normalization --seed 42
+python error_analysis.py --config config.yaml
+python aggregate_seeds.py --config config.yaml
+python -m pytest
+```
 
 ## Protocolo
 
@@ -144,6 +172,12 @@ Curvas, exemplos visuais e discussão: [`results/summary/robustness.md`](results
 
 Tabelas completas e interpretação física/biométrica: [`results/summary/ablation.md`](results/summary/ablation.md).
 
-## Versão avaliada
+**Análise de Erros Biométricos e Grad-CAM (Spec 09 — §19):**
 
-*TBD:* tag `final-v1.0`.
+Foram inspecionados os 3 Falsos Matches (FM) mais críticos e os 3 Falsos Non-Matches (FNM) mais críticos tanto in-domain (`A_fvc2004_seed42`) quanto cross-dataset (`C_fvc2004_to_fvc2002_seed42`), com imagens brutas + ROI, imagens 224×224, métricas de qualidade e mapas **Grad-CAM de similaridade**:
+- Relatório completo com hipóteses por caso: [`results/errors/error_cases.md`](results/errors/error_cases.md).
+- Pranchas consolidadas: `results/errors/A_fvc2004_seed42_false_matches.png`, `results/errors/A_fvc2004_seed42_false_non_matches.png`, `results/errors/C_fvc2004_to_fvc2002_seed42_false_matches.png`, `results/errors/C_fvc2004_to_fvc2002_seed42_false_non_matches.png` (e cópias em `paper/figures/`).
+
+## Versão avaliada (§24)
+
+Repositório: `https://github.com/WallaceJunior14/biometria-impressao-digital` (tag prevista para a entrega final: `final-v1.0`).

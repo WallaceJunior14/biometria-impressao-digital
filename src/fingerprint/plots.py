@@ -244,3 +244,81 @@ def plot_robustness_examples(examples: list[dict], out_path: str | Path, sample_
     fig.suptitle(f"Exemplos visuais dos 4 níveis de degradação — amostra {sample_name} (FVC2004 DB1 / test)",
                  fontsize=10.5)
     return _save(fig, out_path)
+
+
+
+# --------------------------------------------------------------------------- análise de erros + Grad-CAM (spec 09)
+def _overlay_gradcam(gray_224: np.ndarray, cam_224: np.ndarray) -> np.ndarray:
+    """Sobrepõe o mapa Grad-CAM (`cam_224` ∈ [0, 1]) com contornos de isonível e mapa de calor."""
+    base = cv2.cvtColor(gray_224, cv2.COLOR_GRAY2RGB).astype(np.float32) / 255.0
+    cmap = plt.get_cmap("inferno")(np.clip(cam_224, 0.0, 1.0))[..., :3]
+    blend = np.clip(0.55 * base + 0.45 * cmap, 0.0, 1.0)
+    out = (blend * 255).astype(np.uint8)
+    # Contorno das regiões mais ativas (cam >= 0,65) para leitura também em P&B
+    mask_hi = (cam_224 >= 0.65).astype(np.uint8)
+    contours, _ = cv2.findContours(mask_hi, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    cv2.drawContours(out, contours, -1, (255, 255, 255), 1)
+    return out
+
+
+def plot_error_pair(case: dict, out_path: str | Path) -> Path:
+    """REQ-ERR-02, REQ-ERR-05: figura individual de um caso de erro (2 brutas + 2 pré-proc. + 2 Grad-CAM)."""
+    fig, axes = plt.subplots(1, 6, figsize=(13.8, 2.7))
+    s1, s2 = case["sample_1"], case["sample_2"]
+    cols = [
+        (_overlay_roi(s1["raw"], s1["mask"], s1["crop_box"]),
+         f"1. Bruta {s1['name']}\nfg={100 * s1['fg_frac']:.1f}% ({s1['foreground_px']} px)", None),
+        (s1["final"], f"2. Pré-proc. {s1['name']}\nstd_ROI={s1['roi_std']:.2f}", "gray"),
+        (_overlay_gradcam(s1["final"], s1["gradcam"]), f"3. Grad-CAM {s1['name']}", None),
+        (_overlay_roi(s2["raw"], s2["mask"], s2["crop_box"]),
+         f"4. Bruta {s2['name']}\nfg={100 * s2['fg_frac']:.1f}% ({s2['foreground_px']} px)", None),
+        (s2["final"], f"5. Pré-proc. {s2['name']}\nstd_ROI={s2['roi_std']:.2f}", "gray"),
+        (_overlay_gradcam(s2["final"], s2["gradcam"]), f"6. Grad-CAM {s2['name']}", None),
+    ]
+    for ax, (img, title, cmap) in zip(axes, cols):
+        if cmap:
+            ax.imshow(img, cmap=cmap, vmin=0, vmax=255)
+        else:
+            ax.imshow(img)
+        ax.set_xticks([]), ax.set_yticks([])
+        ax.set_title(title, fontsize=8)
+    kind_lbl = "FALSO MATCH (impostor aceito)" if case["error_type"] == "FM" else "FALSO NON-MATCH (genuíno rejeitado)"
+    fig.suptitle(
+        f"{case['exp']} — {kind_lbl} #{case['rank']}: {s1['name']} × {s2['name']} | "
+        f"score = {case['score']:.4f} vs τ = {case['threshold']:.4f} (Δ = {case['score'] - case['threshold']:+.4f})",
+        fontsize=9.5,
+    )
+    return _save(fig, out_path)
+
+
+def plot_error_grid(cases: list[dict], out_path: str | Path, title: str = "") -> Path:
+    """Prancha com os 3 casos (3 linhas × 6 colunas) para inclusão direta no artigo."""
+    n = len(cases)
+    fig, axes = plt.subplots(n, 6, figsize=(13.8, 2.55 * n), squeeze=False)
+    for r, case in enumerate(cases):
+        s1, s2 = case["sample_1"], case["sample_2"]
+        cols = [
+            (_overlay_roi(s1["raw"], s1["mask"], s1["crop_box"]),
+             f"{s1['name']} bruta\nfg={100 * s1['fg_frac']:.0f}% · std={s1['roi_std']:.2f}", None),
+            (s1["final"], f"{s1['name']} 224×224", "gray"),
+            (_overlay_gradcam(s1["final"], s1["gradcam"]), f"{s1['name']} Grad-CAM", None),
+            (_overlay_roi(s2["raw"], s2["mask"], s2["crop_box"]),
+             f"{s2['name']} bruta\nfg={100 * s2['fg_frac']:.0f}% · std={s2['roi_std']:.2f}", None),
+            (s2["final"], f"{s2['name']} 224×224", "gray"),
+            (_overlay_gradcam(s2["final"], s2["gradcam"]), f"{s2['name']} Grad-CAM", None),
+        ]
+        for c, (img, col_title, cmap) in enumerate(cols):
+            ax = axes[r, c]
+            if cmap:
+                ax.imshow(img, cmap=cmap, vmin=0, vmax=255)
+            else:
+                ax.imshow(img)
+            ax.set_xticks([]), ax.set_yticks([])
+            ax.set_title(col_title, fontsize=8)
+        axes[r, 0].set_ylabel(
+            f"#{case['rank']} ({case['error_type']})\nscore={case['score']:.4f}\nτ={case['threshold']:.4f}",
+            fontsize=8.5,
+        )
+    if title:
+        fig.suptitle(title, fontsize=10.5)
+    return _save(fig, out_path)

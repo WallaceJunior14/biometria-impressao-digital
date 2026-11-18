@@ -233,3 +233,31 @@ def test_ablation_artifacts():  # REQ-ABL-01…05
                 "no_normalization_cross_fvc2002_test_seed42"):
         m = json.loads((PROJECT_ROOT / "results" / "ablation" / sub / "metrics.json").read_text(encoding="utf-8"))
         validate_metrics(m)
+
+
+
+def test_error_analysis_and_run_all():  # REQ-ERR-01…05, CONST-04
+    import json
+
+    from fingerprint.utils import PROJECT_ROOT
+
+    err_dir = PROJECT_ROOT / "results" / "errors"
+    if not (err_dir / "error_cases.json").exists():
+        pytest.skip("Análise de erros ainda não executada")
+
+    data = json.loads((err_dir / "error_cases.json").read_text(encoding="utf-8"))
+    assert len(data["experiments"]) >= 2
+    for exp_rep in data["experiments"]:
+        fms = [c for c in exp_rep["cases"] if c["error_type"] == "FM"]
+        fnms = [c for c in exp_rep["cases"] if c["error_type"] == "FNM"]
+        assert len(fms) >= 3 and len(fnms) >= 3
+        for c in exp_rep["cases"]:
+            assert (PROJECT_ROOT / c["figure"]).exists()
+            assert len(c["hypothesis"]) > 30
+            if c["error_type"] == "FM":
+                assert c["score"] >= c["threshold"]
+            else:
+                assert c["score"] < c["threshold"]
+
+    assert (err_dir / "error_cases.md").exists()
+    assert (PROJECT_ROOT / "run_all.sh").exists()
