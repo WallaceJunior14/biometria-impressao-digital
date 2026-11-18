@@ -186,3 +186,50 @@ def test_experiment_c_cross_dataset_artifacts():  # REQ-CROSS-01…04, REQ-CROSS
             assert m["threshold_source"] == "fvc2004_db1 / validation"
             assert m["model_eval_mode"] is True and m["grad_enabled"] is False
             assert len(read_scores(d / "scores.csv")) == expected_pairs
+
+
+
+def test_robustness_perturbations_and_experiment_d():  # REQ-ROB-01…06
+    import json
+
+    from fingerprint.evaluation import validate_metrics
+    from fingerprint.perturbations import apply_gaussian_blur, apply_rotation, sample_sign
+    from fingerprint.utils import PROJECT_ROOT
+
+    # Determinismo do sinal da rotação (REQ-ROB-05) e identidade no nível original
+    img = np.arange(64, dtype=np.uint8).reshape(8, 8)
+    assert sample_sign("7_1.tif", 42) == sample_sign("7_1.tif", 42) in (-1, 1)
+    assert np.array_equal(apply_gaussian_blur(img, 0.0), img)
+    rot0, ang0 = apply_rotation(img, 0.0, sample="7_1.tif", seed=42)
+    assert ang0 == 0.0 and np.array_equal(rot0, img)
+
+    rob_dir = PROJECT_ROOT / "results" / "D_robustness"
+    if not (rob_dir / "robustness_curves.png").exists():
+        pytest.skip("Experimento D ainda não executado")
+
+    # Critério de aceite spec 07: nível original reproduz exatamente o Experimento A; 2 perturbações × 4 níveis × 3 seeds
+    exp_a = json.loads((PROJECT_ROOT / "results/summary/A_fvc2004_mean_std.json").read_text(encoding="utf-8"))
+    for kind in ("gaussian_blur", "rotation"):
+        for level in ("original", "low", "medium", "high"):
+            lvl_m = json.loads((rob_dir / f"{kind}_{level}" / "metrics.json").read_text(encoding="utf-8"))
+            validate_metrics(lvl_m)
+            assert lvl_m["n_seeds"] == 3 and len(lvl_m["by_seed"]) == 3
+            if level == "original":
+                assert lvl_m["eer"] == pytest.approx(exp_a["metrics"]["eer"]["mean"], abs=1e-9)
+                assert lvl_m["auc"] == pytest.approx(exp_a["metrics"]["auc"]["mean"], abs=1e-9)
+
+
+def test_ablation_artifacts():  # REQ-ABL-01…05
+    import json
+
+    from fingerprint.evaluation import validate_metrics
+    from fingerprint.utils import PROJECT_ROOT
+
+    abl_md = PROJECT_ROOT / "results" / "summary" / "ablation.md"
+    if not abl_md.exists():
+        pytest.skip("Ablação ainda não executada")
+    assert "no_normalization" in abl_md.read_text(encoding="utf-8")
+    for sub in ("no_normalization_seed42", "no_normalization_cross_fvc2002_seed42",
+                "no_normalization_cross_fvc2002_test_seed42"):
+        m = json.loads((PROJECT_ROOT / "results" / "ablation" / sub / "metrics.json").read_text(encoding="utf-8"))
+        validate_metrics(m)

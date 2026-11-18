@@ -33,19 +33,22 @@ def cosine(a: np.ndarray, b: np.ndarray) -> np.ndarray | float:
     return float(s) if np.ndim(s) == 0 else s
 
 
-def score_pairs(pairs: pd.DataFrame, embeddings: dict[str, np.ndarray]) -> pd.DataFrame:
+def score_pairs(pairs: pd.DataFrame, embeddings: dict[str, np.ndarray],
+                probe_embeddings: dict[str, np.ndarray] | None = None) -> pd.DataFrame:
     """Score de cosseno para cada par do protocolo → colunas ``amostra_1, amostra_2, tipo, score``.
 
+    Quando ``probe_embeddings`` é fornecido (Experimento D — REQ-ROB-03), ``amostra_1`` (galeria limpa)
+    é lida de ``embeddings`` e ``amostra_2`` (probe degradado) de ``probe_embeddings``.
     Pares em que alguma amostra não tem embedding (FTA) são descartados aqui; quem chama conta
     esses pares à parte (REQ-MET-05).
     """
-    keys = embeddings.keys()
-    ok = pairs["amostra_1"].isin(keys) & pairs["amostra_2"].isin(keys)
+    probes = embeddings if probe_embeddings is None else probe_embeddings
+    ok = pairs["amostra_1"].isin(embeddings.keys()) & pairs["amostra_2"].isin(probes.keys())
     p = pairs.loc[ok, ["amostra_1", "amostra_2", "tipo"]].reset_index(drop=True)
     if len(p) == 0:
         return p.assign(score=np.zeros(0, np.float64))
     a = np.stack([embeddings[s] for s in p["amostra_1"]])
-    b = np.stack([embeddings[s] for s in p["amostra_2"]])
+    b = np.stack([probes[s] for s in p["amostra_2"]])
     return p.assign(score=cosine(a, b).astype(np.float64))
 
 

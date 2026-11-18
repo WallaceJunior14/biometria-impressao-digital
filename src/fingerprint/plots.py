@@ -184,3 +184,63 @@ def plot_distributions(genuine: np.ndarray, impostor: np.ndarray, threshold: flo
     ax.grid(alpha=0.3), ax.legend(fontsize=7.5, loc="upper left")
     ax.set_title("Distribuição dos scores" + (f"\n{title}" if title else ""), fontsize=9)
     return _save(fig, out_path)
+
+
+
+# --------------------------------------------------------------------------- robustez (spec 07: REQ-ROB-06)
+def plot_robustness_curves(summary_rows: list[dict], out_path: str | Path) -> Path:
+    """EER, FNMR (@τ) e FMR (@τ) × nível de degradação para blur e rotação (média ± DP das 3 seeds)."""
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.2), sharey=True)
+    specs = [
+        ("gaussian_blur", "Blur gaussiano na imagem bruta (σ em pixels)"),
+        ("rotation", "Rotação na imagem bruta (|ângulo| em graus)"),
+    ]
+    for ax, (kind, title) in zip(axes, specs):
+        rows = [r for r in summary_rows if r["perturbation"] == kind]
+        xs = list(range(len(rows)))
+        xlabels = [f"{r['level']}\n({r['param_label']})" for r in rows]
+        for key, label, color, ls, marker in [
+            ("eer", "EER", "k", "-", "o"),
+            ("fnmr", "FNMR (@τ congelado)", "0.25", "--", "s"),
+            ("fmr", "FMR (@τ congelado)", "0.55", ":", "^"),
+        ]:
+            means = [100 * r[key]["mean"] for r in rows]
+            stds = [100 * r[key]["std"] for r in rows]
+            ax.errorbar(xs, means, yerr=stds, color=color, ls=ls, marker=marker, ms=5,
+                        lw=1.6, capsize=3, label=label)
+        ax.set_xticks(xs), ax.set_xticklabels(xlabels, fontsize=8.5)
+        ax.set_xlabel("nível de degradação (só probe / amostra_2)")
+        ax.set_title(title, fontsize=9.5)
+        ax.grid(alpha=0.3), ax.legend(fontsize=8, loc="upper left")
+    axes[0].set_ylabel("taxa de erro (%) — média ± DP (3 seeds)")
+    fig.suptitle("Experimento D — Robustez a Blur e Rotação (FVC2004 DB1 / test, galeria limpa × probe degradado)",
+                 fontsize=10.5)
+    return _save(fig, out_path)
+
+
+def plot_robustness_examples(examples: list[dict], out_path: str | Path, sample_name: str = "") -> Path:
+    """Grade visual: 2 perturbações × 4 níveis (imagem bruta perturbada + entrada CNN 224×224)."""
+    # 4 linhas: blur bruta, blur 224x224, rotação bruta, rotação 224x224; 4 colunas: original, low, medium, high
+    blur = [e for e in examples if e["perturbation"] == "gaussian_blur"]
+    rot = [e for e in examples if e["perturbation"] == "rotation"]
+    fig, axes = plt.subplots(4, 4, figsize=(10.5, 9.6))
+    row_defs = [
+        (blur, "raw", "Blur — bruta"),
+        (blur, "final", "Blur — pré-proc. 224×224"),
+        (rot, "raw", "Rotação — bruta"),
+        (rot, "final", "Rotação — pré-proc. 224×224"),
+    ]
+    for r, (items, key, row_label) in enumerate(row_defs):
+        for c, item in enumerate(items):
+            ax = axes[r, c]
+            ax.imshow(item[key], cmap="gray", vmin=0, vmax=255)
+            ax.set_xticks([]), ax.set_yticks([])
+            if r in (0, 2):
+                q = item["quality"]
+                fta_tag = " [FTA-QC]" if q.fta else ""
+                ax.set_title(f"{item['level']} ({item['param_label']})\nstd_ROI={q.roi_std:.2f}{fta_tag}", fontsize=8.5)
+            if c == 0:
+                ax.set_ylabel(row_label, fontsize=9)
+    fig.suptitle(f"Exemplos visuais dos 4 níveis de degradação — amostra {sample_name} (FVC2004 DB1 / test)",
+                 fontsize=10.5)
+    return _save(fig, out_path)

@@ -46,9 +46,9 @@
 - [ ] T52 `[P2]` Treinar na FVC2002 e avaliar na FVC2004 — REQ-CROSS-05
 
 ## Fase 6 — Robustez e ablação (specs 07, 08)
-- [ ] T60 `[P0]` `perturbations.py` + `robustness.py` — REQ-ROB-01…06
-- [ ] T61 `[P0]` Ablação `no_normalization` — REQ-ABL-01…04
-- [ ] T62 `[P2]` Ablação `no_roi` + ablação no cross-dataset — REQ-ABL-05
+- [x] T60 `[P0]` `perturbations.py` + `robustness.py` (`results/D_robustness/` e `results/summary/robustness.md`, 2 perturbações × 4 níveis × 3 seeds) — REQ-ROB-01…06
+- [x] T61 `[P0]` Ablação `no_normalization` (`results/ablation/no_normalization_*` e `results/summary/ablation.md`, in-domain + cross-dataset) — REQ-ABL-01…05
+- [ ] T62 `[P2]` Ablação `no_roi` — REQ-ABL-05
 
 ## Fase 7 — Erros e entrega (spec 09)
 - [ ] T70 `[P0]` `error_analysis.py` + `error_cases.md` com hipóteses — REQ-ERR-01…04

@@ -126,6 +126,24 @@ Tabela padronizada completa (§26 do enunciado): [`results/summary/standard_tabl
 
 Matriz 2×2 e análise técnica completa ($\Delta$EER e deslocamento de threshold): [`results/summary/cross_matrix.md`](results/summary/cross_matrix.md).
 
+**Experimento D — Robustez a Blur e Rotação (FVC2004 DB1 / `test`, galeria limpa × probe degradado na imagem bruta, 3 seeds):**
+
+| Perturbação | Original | Baixa (`σ=1 px` / `±10°`) | Média (`σ=2 px` / `±25°`) | Alta (`σ=3,5 px` / `±45°`) |
+|---|---|---|---|---|
+| **Blur gaussiano** (EER / FNMR@τ) | 15,02% ± 0,64% / 14,23% | 14,83% ± 1,24% / 15,60% | 22,39% ± 1,61% / 33,33% | 47,77% ± 0,65% / 95,63% *(85% FTA-QC)* |
+| **Rotação** (EER / FNMR@τ) | 15,02% ± 0,64% / 14,23% | 15,46% ± 0,65% / 15,65% | 17,22% ± 0,47% / 21,13% | 24,37% ± 1,15% / 46,43% |
+
+Curvas, exemplos visuais e discussão: [`results/summary/robustness.md`](results/summary/robustness.md) e `results/D_robustness/`.
+
+**Estudo de Ablação — Normalização de Intensidade (`no_normalization` vs. `full`, seed 42 retreinada do zero):**
+
+| Variante (seed 42) | In-domain FVC2004 / `test` (`exhaustive`) | Cross-dataset FVC2002 / `full` (`fvc`) | Cross-dataset FVC2002 / `test` (`exhaustive`) | Salto In-domain → Cross (`test`) |
+|---|---|---|---|---|
+| **`full`** (com z-score ±2σ na ROI) | EER **15,71%** · AUC 0,9216 | EER **16,43%** · AUC 0,9137 | EER **15,89%** · AUC 0,9114 | **+0,18 p.p.** |
+| **`no_normalization`** (sem normalização) | EER **12,32%** (-3,39 p.p.) · AUC 0,9470 | EER **15,76%** (-0,67 p.p.) · AUC 0,9186 | EER **17,23%** (+1,34 p.p.) · AUC 0,9099 | **+4,91 p.p.** |
+
+Tabelas completas e interpretação física/biométrica: [`results/summary/ablation.md`](results/summary/ablation.md).
+
 ## Versão avaliada
 
 *TBD:* tag `final-v1.0`.
