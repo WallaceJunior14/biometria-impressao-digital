@@ -41,8 +41,8 @@
 - [x] T45 `[P1]` `tests/test_metrics.py` — critérios spec 04/05 (feito junto com T31 + expandido na Fase 4)
 
 ## Fase 5 — Cross-dataset (spec 06)
-- [ ] T50 `[P0]` Exp. C: FVC2004 → FVC2002 (set A completo + pares de teste) — REQ-CROSS-01…04
-- [ ] T51 `[P1]` Matriz 2×2 com resultados da Dupla 3 — REQ-CROSS-06
+- [x] T50 `[P0]` Exp. C: FVC2004 → FVC2002 (set A completo `results/C_fvc2004_to_fvc2002_seed*/` + pares de teste `results/C_fvc2004_to_fvc2002_test_seed*/`) — REQ-CROSS-01…04
+- [x] T51 `[P1]` Matriz 2×2 em `results/summary/cross_matrix.md` (linha da Dupla 4 preenchida; pronta para receber os números da Dupla 3) — REQ-CROSS-06
 - [ ] T52 `[P2]` Treinar na FVC2002 e avaliar na FVC2004 — REQ-CROSS-05
 
 ## Fase 6 — Robustez e ablação (specs 07, 08)

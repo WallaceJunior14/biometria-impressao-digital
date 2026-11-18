@@ -155,15 +155,19 @@ def plot_det(curves: list[tuple[str, np.ndarray, np.ndarray]], out_path: str | P
 
 
 def plot_distributions(genuine: np.ndarray, impostor: np.ndarray, threshold: float, out_path: str | Path,
-                       title: str = "", threshold_label: str = "τ (validação)") -> Path:
+                       title: str = "", threshold_label: str = "τ (validação)",
+                       reference_threshold: float | None = None,
+                       reference_label: str = "τ EER destino (só ref.)") -> Path:
     """§15: histogramas normalizados genuíno × impostor com a linha vertical no threshold congelado.
 
     Genuíno = barras escuras sólidas, impostor = contorno hachurado: distinguíveis em escala de cinza.
     """
-    from .metrics import fmr_fnmr
+    from .metrics import eer, fmr_fnmr
 
     g, i = np.asarray(genuine), np.asarray(impostor)
-    bins = np.linspace(min(g.min(), i.min(), threshold) - 0.02, max(g.max(), i.max(), threshold) + 0.02, 70)
+    lo = min(g.min(), i.min(), threshold, reference_threshold if reference_threshold is not None else threshold)
+    hi = max(g.max(), i.max(), threshold, reference_threshold if reference_threshold is not None else threshold)
+    bins = np.linspace(lo - 0.02, hi + 0.02, 70)
     fig, ax = plt.subplots(figsize=(6.4, 3.8))
     ax.hist(i, bins=bins, density=True, histtype="stepfilled", facecolor="white", edgecolor="0.35",
             hatch="////", lw=1.0, label=f"impostor (n={len(i):,})".replace(",", "."))
@@ -172,7 +176,11 @@ def plot_distributions(genuine: np.ndarray, impostor: np.ndarray, threshold: flo
     fmr, fnmr = fmr_fnmr(g, i, threshold)
     ax.axvline(threshold, color="k", ls="--", lw=1.6,
                label=f"{threshold_label} = {threshold:.4f}\nFMR {100 * fmr:.2f}% · FNMR {100 * fnmr:.2f}%")
+    if reference_threshold is not None:
+        e_ref, _ = eer(g, i)
+        ax.axvline(reference_threshold, color="0.45", ls=":", lw=1.4,
+                   label=f"{reference_label} = {reference_threshold:.4f} (EER {100 * e_ref:.2f}%)")
     ax.set_xlabel("score (similaridade de cosseno)"), ax.set_ylabel("densidade")
-    ax.grid(alpha=0.3), ax.legend(fontsize=8, loc="upper left")
+    ax.grid(alpha=0.3), ax.legend(fontsize=7.5, loc="upper left")
     ax.set_title("Distribuição dos scores" + (f"\n{title}" if title else ""), fontsize=9)
     return _save(fig, out_path)

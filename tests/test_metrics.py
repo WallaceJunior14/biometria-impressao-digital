@@ -160,3 +160,29 @@ def test_experiment_a_artifacts_and_schema():  # REQ-MET-07, REQ-THR-01, REQ-THR
         assert len(scores) == m["n_genuine"] + m["n_impostor"] == 12_720
         for fig in ("roc.png", "det.png", "distributions.png"):
             assert (exp_dir / fig).exists()
+
+
+def test_experiment_c_cross_dataset_artifacts():  # REQ-CROSS-01…04, REQ-CROSS-06
+    import json
+
+    from fingerprint.evaluation import validate_metrics
+    from fingerprint.matching import read_scores
+    from fingerprint.utils import PROJECT_ROOT
+
+    cross_md = PROJECT_ROOT / "results" / "summary" / "cross_matrix.md"
+    if not cross_md.exists():
+        pytest.skip("Experimento C ainda não executado")
+    assert "FVC2004 DB1" in cross_md.read_text(encoding="utf-8")
+
+    for seed in (42, 123, 2026):
+        thr = json.loads((PROJECT_ROOT / f"results/train/fvc2004_db1_full_seed{seed}/threshold.json").read_text())
+        for folder, expected_pairs in ((f"C_fvc2004_to_fvc2002_seed{seed}", 7750),
+                                       (f"C_fvc2004_to_fvc2002_test_seed{seed}", 12_720)):
+            d = PROJECT_ROOT / "results" / folder
+            m = json.loads((d / "metrics.json").read_text(encoding="utf-8"))
+            validate_metrics(m)
+            # REQ-CROSS-02: threshold da origem congelado, modelo congelado em eval() sem gradiente
+            assert m["threshold"] == pytest.approx(thr["value"])
+            assert m["threshold_source"] == "fvc2004_db1 / validation"
+            assert m["model_eval_mode"] is True and m["grad_enabled"] is False
+            assert len(read_scores(d / "scores.csv")) == expected_pairs

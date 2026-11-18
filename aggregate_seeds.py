@@ -239,6 +239,99 @@ def render_experiments_table(groups: dict[str, dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def render_cross_matrix(groups: dict[str, dict]) -> str | None:
+    """REQ-CROSS-03, REQ-CROSS-06: matriz 2×2 (Experimentos B e C) + análise de ΔEER e deslocamento de τ."""
+    a04 = groups.get("A_fvc2004", {})
+    c_full = groups.get("C_fvc2004_to_fvc2002", {}).get("primary")
+    c_test = groups.get("C_fvc2004_to_fvc2002_test", {})
+    if not a04 or not c_full:
+        return None
+    a04_ex = a04["primary"]
+    a04_fvc = a04.get("fvc", a04_ex)
+    c_test_ex = c_test.get("primary")
+    c_test_fvc = c_test.get("fvc")
+
+    def cell(agg: dict | None, tag: str) -> str:
+        if not agg:
+            return "—"
+        s = agg["metrics"]
+        return f"EER **{fmt_pct(s['eer'])}** · AUC **{fmt_num(s['auc'], 4)}** ({tag})"
+
+    # Caso opcional REQ-CROSS-05 (EfficientNet-B0 treinada na FVC2002 e avaliada na FVC2004)
+    a02 = groups.get("A_fvc2002", {})
+    c02_full = groups.get("C_fvc2002_to_fvc2004", {}).get("primary")
+    c02_test = groups.get("C_fvc2002_to_fvc2004_test", {}).get("primary")
+
+    s_a = a04_ex["metrics"]
+    s_cf = c_full["metrics"]
+    d_eer_full = 100 * (s_cf["eer"]["mean"] - s_a["eer"]["mean"])
+    d_eer_fvc = 100 * (s_cf["eer"]["mean"] - a04_fvc["metrics"]["eer"]["mean"])
+
+    lines = [
+        "# Experimentos B e C — Avaliação Cross-Dataset e Matriz 2×2 (Spec 06)",
+        "",
+        "> Modelo treinado na **FVC2004 DB1** (EfficientNet-B0 + ArcFace), **congelado** (`model.eval()`, `torch.no_grad()`, sem fine-tuning e sem recalcular parâmetros do pré-processamento ou o threshold $\\tau$) e avaliado diretamente na **FVC2002 DB1**.",
+        "",
+        "## 1. Matriz 2 CNNs × 2 Datasets (REQ-CROSS-06 — §16.2)",
+        "",
+        "| Equipe / CNN (origem do treino) | FVC2004 DB1 (CrossMatch V300) | FVC2002 DB1 (Identix TouchView II) |",
+        "|---|---|---|",
+        f"| **Dupla 4 — EfficientNet-B0 + ArcFace** *(treino: FVC2004 DB1, 3 seeds)* | "
+        f"**In-domain (`test`, 20 dedos):**<br>{cell(a04_ex, 'exhaustive')}<br>{cell(a04_fvc, 'fvc oficial')} | "
+        f"**Cross-dataset (`full` set A, 100 dedos):**<br>{cell(c_full, 'fvc oficial, 7.750 pares')}"
+        + (f"<br>**Cross-dataset (`test`, 20 dedos):**<br>{cell(c_test_ex, 'exhaustive')}<br>{cell(c_test_fvc, 'fvc oficial')}"
+           if c_test_ex else "") + " |",
+    ]
+    if a02:
+        a02_ex = a02["primary"]
+        a02_fvc = a02.get("fvc")
+        lines.append(
+            f"| **Dupla 4 — EfficientNet-B0 + ArcFace** *(treino: FVC2002 DB1, REQ-CROSS-05)* | "
+            f"**Cross-dataset:**<br>{cell(c02_full, 'full fvc oficial')}"
+            + (f"<br>{cell(c02_test, 'test exhaustive')}" if c02_test else "") + " | "
+            f"**In-domain (`test`, 20 dedos):**<br>{cell(a02_ex, 'exhaustive')}"
+            + (f"<br>{cell(a02_fvc, 'fvc oficial')}" if a02_fvc else "") + " |"
+        )
+    lines += [
+        "| **Dupla 3 — CNN parceira** *(treino: FVC2002 DB1)* | *A preencher com o `metrics.json` da Dupla 3 (cross-dataset FVC2002 → FVC2004)* | *A preencher com o `metrics.json` da Dupla 3 (in-domain FVC2002 `test`)* |",
+        "",
+        "## 2. Dois Cenários de Decisão: $\\tau$ Congelado da Origem vs. EER de Referência (REQ-CROSS-03)",
+        "",
+        "| Conjunto / Protocolo | Pares (gen / imp) | $\\tau_{\\text{origem}}$ (FVC2004 val) | FMR (@$\\tau_{\\text{origem}}$) | FNMR (@$\\tau_{\\text{origem}}$) | $\\tau_{\\text{EER destino}}$ *(só ref.)* | EER destino | AUC | TAR@FAR=1% | $\\Delta$EER vs. FVC2004 |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
+        f"| **FVC2004 DB1 / `test`** *(in-domain, `exhaustive`)* | 560 / 12.160 | {fmt_num(s_a['threshold'], 4)} | {fmt_pct(s_a['fmr'])} | {fmt_pct(s_a['fnmr'])} | {fmt_num(s_a['eer_threshold_own_set'], 4)} | **{fmt_pct(s_a['eer'])}** | **{fmt_num(s_a['auc'], 4)}** | {fmt_pct(s_a.get('tar_at_far_1'))} | ref. (0,00 p.p.) |",
+        f"| **FVC2004 DB1 / `test`** *(in-domain, `fvc`)* | 560 / 190 | {fmt_num(a04_fvc['metrics']['threshold'], 4)} | {fmt_pct(a04_fvc['metrics']['fmr'])} | {fmt_pct(a04_fvc['metrics']['fnmr'])} | {fmt_num(a04_fvc['metrics']['eer_threshold_own_set'], 4)} | **{fmt_pct(a04_fvc['metrics']['eer'])}** | **{fmt_num(a04_fvc['metrics']['auc'], 4)}** | {fmt_pct(a04_fvc['metrics'].get('tar_at_far_1'))} | ref. `fvc` (0,00 p.p.) |",
+        f"| **FVC2002 DB1 / `full`** *(cross-dataset, `fvc` oficial)* | 2.800 / 4.950 | {fmt_num(s_cf['threshold'], 4)} | {fmt_pct(s_cf['fmr'])} | {fmt_pct(s_cf['fnmr'])} | {fmt_num(s_cf['eer_threshold_own_set'], 4)} | **{fmt_pct(s_cf['eer'])}** | **{fmt_num(s_cf['auc'], 4)}** | {fmt_pct(s_cf.get('tar_at_far_1'))} | {d_eer_full:+.2f} p.p. ({d_eer_fvc:+.2f} p.p. vs `fvc`) |",
+    ]
+    if c_test_ex:
+        st = c_test_ex["metrics"]
+        d_test = 100 * (st["eer"]["mean"] - s_a["eer"]["mean"])
+        lines.append(
+            f"| **FVC2002 DB1 / `test`** *(cross-dataset, `exhaustive`, 20 dedos)* | 560 / 12.160 | {fmt_num(st['threshold'], 4)} | {fmt_pct(st['fmr'])} | {fmt_pct(st['fnmr'])} | {fmt_num(st['eer_threshold_own_set'], 4)} | **{fmt_pct(st['eer'])}** | **{fmt_num(st['auc'], 4)}** | {fmt_pct(st.get('tar_at_far_1'))} | {d_test:+.2f} p.p. |"
+        )
+    if c_test_fvc:
+        stf = c_test_fvc["metrics"]
+        d_tf = 100 * (stf["eer"]["mean"] - a04_fvc["metrics"]["eer"]["mean"])
+        lines.append(
+            f"| **FVC2002 DB1 / `test`** *(cross-dataset, `fvc`, 20 dedos)* | 560 / 190 | {fmt_num(stf['threshold'], 4)} | {fmt_pct(stf['fmr'])} | {fmt_pct(stf['fnmr'])} | {fmt_num(stf['eer_threshold_own_set'], 4)} | **{fmt_pct(stf['eer'])}** | **{fmt_num(stf['auc'], 4)}** | {fmt_pct(stf.get('tar_at_far_1'))} | {d_tf:+.2f} p.p. vs `fvc` |"
+        )
+
+    lines += [
+        "",
+        "## 3. Discussão Técnica: Queda de Desempenho ($\\Delta$EER) e Deslocamento de Threshold ($\\Delta\\tau$)",
+        "",
+        "1. **Pequena degradação intrínseca de separabilidade ($\\Delta\\text{EER} \\approx +0{,}9\\text{ a }+1{,}7\\text{ p.p.}$):**",
+        "   - No protocolo exaustivo sobre o split de teste de 20 dedos, o EER passa de **15,02% ± 0,64%** (FVC2004) para **15,94% ± 0,60%** (FVC2002, $\\Delta\\text{EER} = +0{,}92\\text{ p.p.}$). No set A completo da FVC2002 (7.750 pares oficiais FVC), o EER é **16,68% ± 0,76%** ($+1{,}05\\text{ p.p.}$ em relação ao modo `fvc` da FVC2004, que é 15,63%).",
+        "   - Essa manutenção de desempenho entre bases coletadas com sensores ópticos diferentes (CrossMatch V300 na FVC2004 vs. Identix TouchView II na FVC2002) deve-se a duas escolhas do pré-processamento (Spec 02): (a) o **recorte em janela fixa de 400×400 px** centrada na ROI, que preserva a escala física das cristas e vales porque ambas as bases têm 500 dpi; e (b) a **normalização z-score restrita à máscara da ROI**, que remove diferenças de brilho médio e contraste de fundo entre os dois sensores.",
+        "   - Além disso, a FVC2004 DB1 foi coletada com distorções elásticas e variações de pressão deliberadamente severas; treinar nela força o backbone a aprender representações mais tolerantes que transferem bem para a FVC2002 DB1.",
+        "2. **Deslocamento positivo dos scores e efeito no threshold congelado ($\\tau_{\\text{origem}} = 0{,}2105$ vs. $\\tau_{\\text{EER destino}} = 0{,}2474$):**",
+        f"   - Na FVC2004 (`test`), as médias dos scores são $\\mu_{{\\text{{gen}}}} = {s_a['genuine_mean']['mean']:.4f}$ e $\\mu_{{\\text{{imp}}}} = {s_a['impostor_mean']['mean']:.4f}$. Na FVC2002 (`full`), ambas sobem para $\\mu_{{\\text{{gen}}}} = {s_cf['genuine_mean']['mean']:.4f}$ e $\\mu_{{\\text{{imp}}}} = {s_cf['impostor_mean']['mean']:.4f}$.",
+        "   - **Causa geométrica (área de captura):** as imagens da FVC2004 têm 640×480 px (maiores que a janela de 400×400 px), enquanto as da FVC2002 têm **388×374 px** (ligeiramente menores que 400×400 px), recebendo uma estreita moldura de padding constante nas bordas ao serem centradas na janela de 400 px. Essa característica espacial compartilhada aumenta levemente a similaridade de cosseno basal entre quaisquer duas amostras da FVC2002.",
+        f"   - **Consequência operacional:** como o limiar de decisão é congelado na validação da FVC2004 ($\\tau = {s_a['threshold']['mean']:.4f}$), aplicá-lo sem recalibração na FVC2002 opera abaixo do ponto de EER da base de destino ($\\tau_{{\\text{{EER destino}}}} = {s_cf['eer_threshold_own_set']['mean']:.4f}$), reduzindo a falsa rejeição (**FNMR = {fmt_pct(s_cf['fnmr'])}**), mas elevando a falsa aceitação (**FMR = {fmt_pct(s_cf['fmr'])}**). Isso ilustra na prática por que a calibração de threshold é sensível à mudança de sensor mesmo quando o extrator de embeddings generaliza bem em termos de EER/AUC.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def discover_groups(results_root: Path, only: str | None = None) -> dict[str, list[Path]]:
     groups: dict[str, list[Path]] = {}
     for d in sorted(results_root.iterdir()):
@@ -320,6 +413,9 @@ def main() -> int:
     (summary_dir / "experiments_table.md").write_text(
         render_experiments_table(all_summaries), encoding="utf-8", newline="\n"
     )
+    cross_md = render_cross_matrix(all_summaries)
+    if cross_md:
+        (summary_dir / "cross_matrix.md").write_text(cross_md, encoding="utf-8", newline="\n")
     print(f"tabelas gravadas em {summary_dir.relative_to(resolve_path('.')).as_posix()}/")
     return 0
 

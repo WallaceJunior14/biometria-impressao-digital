@@ -116,6 +116,16 @@ Tabela padronizada completa (§26 do enunciado): [`results/summary/standard_tabl
 
 *\*No modo oficial FVC há apenas 190 pares impostores no split de teste (1,9 falsas aceitações esperadas em FAR=1%).*
 
+**Experimento C — Cross-dataset FVC2004 DB1 → FVC2002 DB1 (sem fine-tuning, $\tau$ congelado na FVC2004, 3 seeds):**
+
+| Conjunto na FVC2002 DB1 | Modo de impostores | Pares (gen / imp) | Threshold τ (FVC2004 val) | EER destino | AUC | FMR (@τ) | FNMR (@τ) | TAR@FAR=1% | ΔEER vs. FVC2004 |
+|---|---|---|---|---|---|---|---|---|---|
+| `full` (set A, 100 dedos) | `fvc` (oficial FVC) | 2.800 / 4.950 | 0,2105 ± 0,0054 | **16,68% ± 0,76%** | **0,9126 ± 0,0044** | 20,54% ± 0,70% | 13,67% ± 1,50% | 37,12% ± 2,34% | +1,66 p.p. (+1,05 p.p. vs `fvc`) |
+| `test` (20 dedos, Dupla 3) | `exhaustive` | 560 / 12.160 | 0,2105 ± 0,0054 | **15,94% ± 0,60%** | **0,9148 ± 0,0063** | 20,13% ± 0,61% | 12,32% ± 1,25% | 36,19% ± 3,15% | +0,92 p.p. |
+| `test` (20 dedos, Dupla 3) | `fvc` (oficial FVC) | 560 / 190 | 0,2105 ± 0,0054 | 18,22% ± 1,47% | 0,8992 ± 0,0074 | 23,16% ± 1,90% | 12,32% ± 1,25% | 33,27% ± 3,22%* | +2,59 p.p. vs `fvc` |
+
+Matriz 2×2 e análise técnica completa ($\Delta$EER e deslocamento de threshold): [`results/summary/cross_matrix.md`](results/summary/cross_matrix.md).
+
 ## Versão avaliada
 
 *TBD:* tag `final-v1.0`.

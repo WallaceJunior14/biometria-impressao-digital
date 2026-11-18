@@ -45,7 +45,8 @@ def parse_args():
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--checkpoint", required=True, type=Path)
     ap.add_argument("--split", default="test", choices=["validation", "test", "full"])
-    ap.add_argument("--dataset", default=None, help="base avaliada (padrão: a base de treino do checkpoint)")
+    ap.add_argument("--dataset", "--target", dest="dataset", default=None,
+                    help="base avaliada (padrão: a base de treino do checkpoint)")
     ap.add_argument("--impostor-mode", default=None,
                     help="modo principal (padrão: protocol.impostor_mode_in_domain ou _cross_dataset)")
     ap.add_argument("--threshold", default=None, type=Path, help="padrão: results/train/<run>/threshold.json")
@@ -58,9 +59,13 @@ def parse_args():
     return ap.parse_args()
 
 
-def default_exp(train_db: str, target_db: str, variant: str, seed: int) -> str:
+def default_exp(train_db: str, target_db: str, variant: str, seed: int, split: str = "test") -> str:
     if target_db != train_db:
         base = f"C_{short_name(train_db)}_to_{short_name(target_db)}"
+        if split != "full":
+            base = f"{base}_{split}"
+        if variant != "full":
+            base = f"ABL_{variant}_{base}"
     elif variant == "full":
         base = f"A_{short_name(target_db)}"
     else:
@@ -73,7 +78,8 @@ def rel(p: Path) -> str:
     return p.relative_to(PROJECT_ROOT).as_posix() if p.is_relative_to(PROJECT_ROOT) else p.as_posix()
 
 
-def figures(out: Path, scores, thr: float, title: str, thr_label: str) -> None:
+def figures(out: Path, scores, thr: float, title: str, thr_label: str,
+            ref_thr: float | None = None) -> None:
     g, i = split_scores(scores)
     from fingerprint.metrics import fmr_fnmr
 
@@ -81,7 +87,8 @@ def figures(out: Path, scores, thr: float, title: str, thr_label: str) -> None:
     plot_roc([("cosseno", g, i)], out / "roc.png", title=title)
     plot_det([("cosseno", g, i)], out / "det.png", title=title,
              operating_points=[(f"{thr_label} (FMR {100 * fmr:.2f}%, FNMR {100 * fnmr:.2f}%)", fmr, fnmr)])
-    plot_distributions(g, i, thr, out / "distributions.png", title=title, threshold_label=thr_label)
+    plot_distributions(g, i, thr, out / "distributions.png", title=title, threshold_label=thr_label,
+                       reference_threshold=ref_thr)
 
 
 def main() -> int:
@@ -99,7 +106,11 @@ def main() -> int:
     target_db = args.dataset or train_db
     in_domain = target_db == train_db
     pcfg = vcfg["protocol"]
-    mode = args.impostor_mode or (pcfg["impostor_mode_in_domain"] if in_domain else pcfg["impostor_mode_cross_dataset"])
+    avail_modes = pcfg["pair_sets"].get(args.split, [])
+    default_mode = pcfg["impostor_mode_in_domain"] if (in_domain or args.split == "test") else pcfg["impostor_mode_cross_dataset"]
+    if default_mode not in avail_modes and avail_modes:
+        default_mode = avail_modes[0]
+    mode = args.impostor_mode or default_mode
     run_dir = resolve_path(cfg["paths"]["results_root"]) / "train" / run
     thr_path = args.threshold or (run_dir / cfg["threshold"]["file"])
 
@@ -124,9 +135,13 @@ def main() -> int:
         except ThresholdError as e:
             print(f"ERRO: {e}", file=sys.stderr)
             return 2
-        out = resolve_path(cfg["paths"]["results_root"]) / (args.exp or default_exp(train_db, target_db, variant, seed))
+        out = resolve_path(cfg["paths"]["results_root"]) / (
+            args.exp or default_exp(train_db, target_db, variant, seed, args.split)
+        )
     out.mkdir(parents=True, exist_ok=True)
-    print(f"[{run}] {target_db}/{args.split} · impostores={mode} · device={device} → {rel(out)}")
+    assert not model.training, "modelo deve estar em eval() durante toda a avaliação"
+    print(f"[{run}] {target_db}/{args.split} · impostores={mode} · device={device} · "
+          f"eval={not model.training} · no_grad=True → {rel(out)}")
 
     # ------------------------------------------------------------------ embeddings (uma vez por amostra)
     emb, samples, fta, ds = embed_split(model, target_db, args.split, variant, vcfg, device)
@@ -163,14 +178,17 @@ def main() -> int:
             impostor_mode=m, n_samples=len(samples), n_fta_samples=len(fta), fta_pairs=fp,
             timing=timing, timing_cpu=timing_cpu, hardware=hw,
             extra={"experiment": rel(out), "checkpoint": rel(ckpt), "best_epoch": card.get("best_epoch"),
-                   "scenario": "in-domain" if in_domain else "cross-dataset (sem fine-tuning)"},
+                   "scenario": "in-domain" if in_domain else "cross-dataset (sem fine-tuning)",
+                   "model_eval_mode": not model.training, "grad_enabled": False},
         )
         write_json(mdir / "metrics.json", metrics)
         if not args.no_figures:
             title = (f"treino {short_name(train_db)}" + (f" ({variant})" if variant != "full" else "")
                      + f", seed {seed} → {target_db}/{args.split}, impostores {m}")
-            figures(mdir, scores, threshold["value"], title,
-                    "τ = EER validação" if args.split == "validation" else "τ congelado (validação)")
+            thr_lbl = ("τ = EER validação" if args.split == "validation"
+                       else f"τ congelado ({short_name(train_db)} val)")
+            ref_thr = None if in_domain else metrics["eer_threshold_own_set"]
+            figures(mdir, scores, threshold["value"], title, thr_lbl, ref_thr=ref_thr)
         t1 = metrics["tar_at_far_1"]
         print(f"[{run}] {m:10s} gen={metrics['n_genuine']:5d} imp={metrics['n_impostor']:6d} | "
               f"EER {100 * metrics['eer']:.2f}% AUC {metrics['auc']:.4f} | τ={metrics['threshold']:.4f}: "
